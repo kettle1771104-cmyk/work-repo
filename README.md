@@ -12,4 +12,20 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 - [GitHub Actions 利用条件](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features)
 - [課金・再利用 Workflow](https://docs.github.com/en/actions/concepts/billing-and-usage)
 
-現在は初期構築中。実証済みの手順のみ順次記載する。
+## 現在利用できる機能
+
+- 固定公開 fixture (example.com) の HTTP HEAD 診断ツール: [tools/http_probe.py](tools/http_probe.py)
+- [Tool smoke test](.github/workflows/smoke.yml): GitHub コネクタからの起動・結果取得を実証済み。
+
+### GitHub コネクタでの実行（所有者のみ）
+
+1. 本リポジトリにタイトルが正確に `[work-repo] smoke` の Issue を作成する。本文は実行入力にならない。秘密や非公開情報を記載しない。
+2. Actions の run 一覧（event=issues）で該当 run を特定する。同時要求時は Issue の時刻・イベント情報と run ID で照合する。
+3. run の jobs と job logs を取得し、HTTP 状態・成功/失敗を確認する。
+4. 必要なら run の artifacts を列挙し、`smoke-<run_id>` ZIP をダウンロードし result.json を読む。保持期間は1日。
+5. 証跡を確認後、検証 Issue を閉じる。別の要求は別 Issue とする。
+
+手動 workflow_dispatch も定義済み（直接コネクタ操作は未提供、実行未検証）。main のツールや Workflow 変更の push でも自動実行される。任意 URL/コマンドの実行は未提供。
+
+詳細と残課題: [Phase 0 検証記録](docs/phase-0.md)。
+
