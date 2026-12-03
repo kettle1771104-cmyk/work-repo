@@ -32,3 +32,9 @@ Issue #1 のジョブログ 144634138901 から HTTP 200 と URL・Content-Type 
 4. 需要に応じて HTTPS 診断、SEO、CLI/OSS 互換性検証を追加。過剰な実行基盤を構築しない。
 
 Phase 0 のテキスト実行ループは成立。初期構築全体は未完（実プロジェクトの制約解消・画像・第三者拒否試験等が残る）。
+
+## 追加検証：要求と結果の対応・不正形式拒否
+
+- Workflow の run-name にイベント、Issue 番号、run_number を追加。変更 push [47213136663](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47213136663) 成功。
+- Issue #4 → [47213165739](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47213165739) は実行名に issue-4 を含み成功。
+- 許可されないタイトルの Issue #5 → [47213175411](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47213175411) は skipped。第三者 ID による実地試験とは区別する。
