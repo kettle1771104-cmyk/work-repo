@@ -18,3 +18,6 @@ Local tests: 6/6 passed after failing against a stub (five assertion failures, o
 
 ## v0.1.2 (2026-12-04 JST)
 Batched sitemap and static asset capabilities into eight entries, 2736 bytes. Catalog SHA-256 60de932abe00e0a07b23af99387dfeae070eb8c579f67abbffb5e046884428cd. CI run 47228490728 passed 44/44 regression tests and index consistency. Private release saved and read-back matched the committed SKILL.md, manifest versions and default prompt preserved; personal scope/private visibility unchanged. Existing session loader did not yet return the new bytes. No independent fresh-chat selection trial. No private manifest/archive committed.
+
+## v0.1.3 (2026-12-04 JST)
+Batched permission and Windows task-status capabilities: ten entries, 3100 bytes. Catalog SHA-256 545008f879c80e3e3c530ce4b1f3352623f45288f668549a925d32282c544a72. CI run 47229892770 passed 50/50 and index consistency; Windows run 47229893218 passed 19/19 fixture assertions. Private selector release saved and read back: SKILL.md exactly matched repository, version/default prompt preserved, USER/PRIVATE unchanged. Existing session skill loader still returned older content. Fresh-chat behavior and owner's task query remain unverified. Private metadata and archive not committed.
