@@ -20,7 +20,7 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 ### GitHub コネクタでの実行（所有者のみ）
 
 1. 本リポジトリにタイトルが正確に `[work-repo] smoke` の Issue を作成する。本文は実行入力にならない。秘密や非公開情報を記載しない。
-2. Actions の run 一覧（event=issues）で該当 run を特定する。同時要求時は Issue の時刻・イベント情報と run ID で照合する。
+2. Actions の run 一覧（event=issues）で該当 run を特定する。実行名の `issue-<Issue番号>` で照合する。run ID と Artifact 名で結果を区別する。
 3. run の jobs と job logs を取得し、HTTP 状態・成功/失敗を確認する。
 4. 必要なら run の artifacts を列挙し、`smoke-<run_id>` ZIP をダウンロードし result.json を読む。保持期間は1日。
 5. 証跡を確認後、検証 Issue を閉じる。別の要求は別 Issue とする。
