@@ -36,4 +36,15 @@ Assert-Equal $r.execution 'nonzero_result' 'nonzero result'
 Assert-Equal $r.deadline 'started_late' 'late start'
 Assert-Equal (Get-TaskStatus $task $null $expected $now).execution 'unknown' 'runtime query unavailable'
 Assert-Equal (Get-TaskStatus $task $null $expected $now).deadline 'unknown' 'unknown deadline'
-Write-Output '14 assertions passed'
+$info.LastTaskResult=0
+$info.LastRunTime=([DateTimeOffset]::Parse('2026-01-01T09:59:00Z')).UtcDateTime
+Assert-Equal (Get-TaskExitCode (Get-TaskStatus $task $info $expected $now)) 1 'stale success not accepted'
+$info.LastRunTime=([DateTimeOffset]::Parse('2026-01-01T10:15:00Z')).UtcDateTime
+Assert-Equal (Get-TaskExitCode (Get-TaskStatus $task $info $expected $now)) 1 'late zero not accepted'
+$info.LastRunTime=[datetime]'1999-11-30'
+Assert-Equal (Get-TaskStatus $task $info $expected $now).deadline 'unknown' 'unknown timestamp is not overdue'
+$info.LastRunTime=([DateTimeOffset]::Parse('2026-01-01T10:05:00Z')).UtcDateTime
+Assert-Equal (Get-TaskExitCode (Get-TaskStatus $task $info $expected $now)) 0 'matched and on-time zero'
+$task.Settings.Enabled=$false; $expected.enabled=$false; $task.State='Disabled'
+Assert-Equal (Get-TaskExitCode (Get-TaskStatus $task $info $expected $now)) 1 'disabled zero not accepted'
+Write-Output '19 assertions passed'

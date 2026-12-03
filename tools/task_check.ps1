@@ -28,8 +28,7 @@ try {
         $result = Get-TaskStatus -Task $task -Info $info -Expected $expected -Now ([DateTimeOffset]::UtcNow)
     }
     $result | ConvertTo-Json -Depth 5
-    if ($result.registration -eq 'matched' -and $result.execution -eq 'scheduler_reported_zero' -and $result.deadline -ne 'overdue') { exit 0 }
-    exit 1
+    exit (Get-TaskExitCode $result)
 } catch {
     # Do not echo task name, paths, arguments, account, raw error or command output.
     '{"schema_version":1,"registration":"unknown","execution":"not_checked","application_success":"not_checked","error":"query_or_input_error"}'

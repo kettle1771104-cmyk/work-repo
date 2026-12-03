@@ -51,7 +51,7 @@ function Get-TaskStatus {
         # LastRunTime is a start time, not a completion timestamp.
         $deadline = if ($null -ne $last -and $last -ge $start -and $last -le $Now) {
             if ($last -gt $due) {'started_late'} else {'started_in_window'}
-        } elseif ($Now -le $due) {'pending'} elseif ($null -eq $Info) {'unknown'} else {'overdue'}
+        } elseif ($Now -le $due) {'pending'} elseif ($null -eq $Info -or ($null -eq $last -and $code -ne 267011) -or ($null -ne $last -and $last -gt $Now)) {'unknown'} else {'overdue'}
     }
     [ordered]@{
         schema_version=1; registration=$registration; checks=$checks
@@ -63,4 +63,11 @@ function Get-TaskStatus {
         next_start_utc=if ($null -ne $next) {$next.ToString('o')} else {$null}
         result_code=$code; application_success='not_checked'
     }
+}
+
+function Get-TaskExitCode($Result) {
+    if ($Result.registration -eq 'matched' -and $Result.enabled -eq $true -and
+        $Result.scheduler_state -eq 'Ready' -and $Result.execution -eq 'scheduler_reported_zero' -and
+        $Result.deadline -in @('not_checked','started_in_window')) { return 0 }
+    return 1
 }
