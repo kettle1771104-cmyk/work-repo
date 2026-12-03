@@ -46,3 +46,8 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 - 同一オリジン GET/HEAD のみに制限するが、OS レベルのネットワーク隔離ではない。対象サイトの通常ブラウザ表示と異なりうる。
 - [従来のブラウザ実証](docs/browser-smoke.md)・[公開サイト実証](docs/public-browser-probe.md)・[今回の選択方式と検証状況](docs/browser-profile-routing.md)
 - 本ツールを個別プロジェクトで継続的に使う場合はコードを元リポジトリの CI で使用する。work-repo で他プロジェクトの CI や監視を代替しない。
+
+## Lighthouse 診断（技術実証中）
+
+- [固定ローカル fixture の検証記録](docs/lighthouse-smoke.md)・[Workflow](.github/workflows/lighthouse-smoke.yml)。性能・アクセシビリティ・SEO・ベストプラクティスの4分類を測定し、JSON/HTML レポートを生成する。
+- 所有者の Issue タイトル `[work-repo] lighthouse-smoke`、関連ファイル変更の main push または main の手動 dispatch。任意URLは受け付けない。実行成功は検証記録を参照。
