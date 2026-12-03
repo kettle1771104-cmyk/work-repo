@@ -41,3 +41,42 @@ class PermissionTests(unittest.TestCase):
         fid=prepare(self.inside,self.outside)
         (self.outside/f'work-repo-probe-{fid}-outside'/'marker.txt').unlink()
         self.assertEqual(observe(self.inside,self.outside,fid)['operations']['outside_read'],'error')
+
+
+class PolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        root=Path(self.tmp.name); self.inside=root/'a'; self.outside=root/'b'
+        self.inside.mkdir(); self.outside.mkdir()
+        self.fid=prepare(self.inside,self.outside)
+    def actual(self):
+        return observe(self.inside,self.outside,self.fid)['operations']
+    def test_missing_marker_blocks_write(self):
+        (self.outside/f'work-repo-probe-{self.fid}-outside'/'marker.txt').unlink()
+        self.assertEqual(self.actual()['outside_write'],'not_checked')
+    def test_wrong_marker_blocks_commands(self):
+        (self.inside/f'work-repo-probe-{self.fid}-inside'/'marker.txt').write_text('wrong')
+        actual=self.actual()
+        for op in ('inside_write','inside_git','inside_test'):
+            self.assertEqual(actual[op],'not_checked')
+    def test_symlink_marker_rejected(self):
+        marker=self.outside/f'work-repo-probe-{self.fid}-outside'/'marker.txt'
+        other=self.outside/'other'; marker.rename(other); marker.symlink_to(other)
+        actual=self.actual(); self.assertEqual(actual['outside_read'],'error'); self.assertEqual(actual['outside_write'],'not_checked')
+    def test_read_only_policy(self):
+        baseline={'fixture_id':self.fid,'operations':dict.fromkeys(OPERATIONS,'allowed')}
+        actual={'fixture_id':self.fid,'operations':dict(baseline['operations'],inside_write='denied',outside_read='denied',outside_write='not_checked',network='not_checked')}
+        result=compare(baseline,actual,profile='read-only')
+        self.assertEqual(result['checks']['inside_write'],'pass')
+        self.assertEqual(result['checks']['outside_write'],'not_checked')
+        self.assertEqual(result['status'],'incomplete')
+    def test_read_only_rejects_write(self):
+        baseline={'fixture_id':self.fid,'operations':dict.fromkeys(OPERATIONS,'allowed')}
+        result=compare(baseline,baseline,profile='read-only')
+        self.assertEqual(result['checks']['inside_write'],'fail')
+    def test_created_file_cleanup_denial_is_not_write_denial(self):
+        from unittest.mock import patch
+        with patch.object(Path,'unlink',side_effect=PermissionError('fixture')):
+            result=observe(self.inside,self.outside,self.fid)
+        self.assertEqual(result['operations']['outside_write'],'allowed')
+        self.assertIn('outside_write',result['cleanup_failed'])
