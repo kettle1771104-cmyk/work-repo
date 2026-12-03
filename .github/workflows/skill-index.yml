@@ -10,6 +10,8 @@ on:
       - 'tests/test_skill_index.py'
       - 'tools/sitemap_check.py'
       - 'tests/test_sitemap_check.py'
+      - 'tools/asset_check.py'
+      - 'tests/test_asset_check.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
@@ -21,6 +23,8 @@ on:
       - 'tests/test_skill_index.py'
       - 'tools/sitemap_check.py'
       - 'tests/test_sitemap_check.py'
+      - 'tools/asset_check.py'
+      - 'tests/test_asset_check.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read
