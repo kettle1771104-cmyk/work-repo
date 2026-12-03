@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/smoke.yml'
       - 'tools/http_probe.py'
+      - 'tools/network_probe.py'
+      - 'tests/test_network_probe.py'
   issues:
     types: [opened]
   workflow_dispatch:
@@ -24,18 +26,32 @@ jobs:
         github.event.issue.user.id == 350548397 &&
         github.event.sender.id == 350548397 &&
         github.event.issue.title == '[work-repo] smoke'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Validate exact request
+        id: request
+        run: |
+          node -e 'const fs=require("node:fs");const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));const ok=process.env.GITHUB_REF==="refs/heads/main"&&(process.env.GITHUB_EVENT_NAME==="push"||process.env.GITHUB_EVENT_NAME==="workflow_dispatch"||(process.env.GITHUB_EVENT_NAME==="issues"&&e.action==="opened"&&e.issue?.user?.id===350548397&&e.sender?.id===350548397&&e.issue?.title==="[work-repo] smoke"));fs.appendFileSync(process.env.GITHUB_OUTPUT,"allowed="+String(ok)+"\n");'
+      - name: Test Python diagnostic tools
+        if: steps.request.outputs.allowed == 'true'
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Test HTTP diagnostic on fixed fixture
+        if: steps.request.outputs.allowed == 'true'
         run: python3 tools/http_probe.py
+      - name: Diagnose direct DNS TCP TLS and HTTP
+        if: ${{ !cancelled() && steps.request.outputs.allowed == 'true' }}
+        run: python3 tools/network_probe.py
       - name: Upload public test output
+        if: ${{ always() && steps.request.outputs.allowed == 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: smoke-${{ github.run_id }}
-          path: result.json
+          path: |
+            result.json
+            network-result.json
           retention-days: 1
           if-no-files-found: error

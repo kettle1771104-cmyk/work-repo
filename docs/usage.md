@@ -9,7 +9,7 @@
 ## 機能選択
 | 目的 | ツール/操作 | 参照 |
 |---|---|---|
-| HTTP接続の基礎確認 | smoke | phase-0.md |
+| HTTP接続・DNS/TCP/TLS/HTTPの切り分け | smoke | network-probe.md / phase-0.md |
 | 画面取得・ブラウザ操作の確認 | browser-smoke / browser-probe example | browser-profile-routing.md |
 | 公開ページの画面取得実証 | browser-probe time-ledger（限定実証） | public-browser-probe.md |
 | SEO/性能/アクセシビリティ診断実証 | lighthouse-smoke | lighthouse-smoke.md |

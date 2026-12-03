@@ -15,6 +15,7 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 ## 現在利用できる機能
 
 - 固定公開 fixture (example.com) の HTTP HEAD 診断ツール: [tools/http_probe.py](tools/http_probe.py)
+- [通信経路の段階別診断](docs/network-probe.md)：DNS・TCP・TLS・HTTPを区別し、固定fixtureのGET結果を network-result.json に記録。従来のHEAD結果も維持。
 - [Tool smoke test](.github/workflows/smoke.yml): GitHub コネクタからの起動・結果取得を実証済み。
 
 ### GitHub コネクタでの実行（所有者のみ）
