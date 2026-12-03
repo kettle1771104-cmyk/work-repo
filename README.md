@@ -57,3 +57,11 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 `node tools/lighthouse_summary.cjs report.json > compact.json`（Node.js、追加依存なし、ローカルで実行）。既存のLighthouse JSONから、カテゴリ点数、改善項目ID、計測値と単位、監査エラー、未評価数を抽出する。ネットワーク接続やブラウザ起動は不要。元レポートを保持し、必要な監査詳細は元レポートから確認する。
 
 固定fixtureの実測: 316,613 → 1,424 bytes（99.55%削減、トークン数の実測ではない）。[検証記録](docs/lighthouse-smoke.md)。入力は信頼できるLighthouseレポートに限定し、要約を秘密除去・匿名化の保証とみなさない。
+
+## CLI・OSS互換性（技術実証中）
+
+- [CLI検証](docs/cli-smoke.md)：Python・Node.js・Git・curl・jq・FFmpeg・ffprobeのバージョンと固定fixtureの実行結果を確認する。所有者用Issueタイトルは `[work-repo] cli-smoke`。任意コマンドは受け付けない。
+
+## 別チャットからの利用
+
+[共通基盤利用ガイド](docs/usage.md) を参照。既存ツールの選択、コネクタ操作、実行結果の確認、元プロジェクトへの移植方針を記載。

@@ -1,0 +1,47 @@
+name: CLI compatibility fixture
+run-name: cli-smoke / ${{ github.event_name }} / issue-${{ github.event.issue.number || 'none' }} / ${{ github.run_number }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cli-smoke.yml'
+      - 'tools/cli_smoke.py'
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cli-smoke-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  cli:
+    if: >-
+      github.repository == 'kettle1771104-cmyk/work-repo' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'issues' &&
+        github.event.issue.user.id == 350548397 &&
+        github.event.sender.id == 350548397 &&
+        github.event.issue.title == '[work-repo] cli-smoke'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate exact request
+        id: request
+        run: |
+          node -e 'const fs=require("node:fs");const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));const ok=process.env.GITHUB_REF==="refs/heads/main"&&(process.env.GITHUB_EVENT_NAME==="push"||process.env.GITHUB_EVENT_NAME==="workflow_dispatch"||(process.env.GITHUB_EVENT_NAME==="issues"&&e.action==="opened"&&e.issue?.user?.id===350548397&&e.sender?.id===350548397&&e.issue?.title==="[work-repo] cli-smoke"));fs.appendFileSync(process.env.GITHUB_OUTPUT,"allowed="+String(ok)+"\n");'
+      - name: Test preinstalled tools on synthetic fixtures
+        if: steps.request.outputs.allowed == 'true'
+        run: python3 tools/cli_smoke.py
+      - name: Upload compatibility result
+        if: always() && steps.request.outputs.allowed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cli-smoke-${{ github.run_id }}
+          path: cli-output/result.json
+          retention-days: 1
+          if-no-files-found: warn
