@@ -14,6 +14,7 @@
 | 公開ページの画面取得実証 | browser-probe time-ledger（限定実証） | public-browser-probe.md |
 | SEO/性能/アクセシビリティ診断実証 | lighthouse-smoke | lighthouse-smoke.md |
 | Lighthouse JSONの圧縮 | ローカル node tools/lighthouse_summary.cjs report.json | lighthouse-smoke.md |
+| Artifactの検収 | ローカル python3 tools/artifact_verify.py artifact.zip --manifest expected.json | artifact-verify.md |
 | CLIと音声処理の互換性確認 | cli-smoke（実証状況を確認） | cli-smoke.md |
 
 ## GitHub コネクタの操作
@@ -21,7 +22,7 @@
 2. 必要な開発検証だけ、新規 Issue のタイトルを [work-repo] <操作> に完全一致させる。本文には秘密や実行命令を記載しない。
 3. Actions run一覧で workflow名と issue番号を照合。run IDを記録する。skipped / queued / in_progress / completed を区別する。
 4. jobs・logsを取得し、目的のstepの実行結果と終了状態を確認。Workflowのsuccessだけでは拒否された要求と区別できないことがある。
-5. artifact一覧から対応する名前とIDを確認し、必要な場合のみダウンロード。ZIP内は既知のエントリだけ読み、画像の生成と視覚確認を区別する。通常保持期間は1日。
+5. artifact一覧から対応する名前とIDを確認し、必要な場合のみダウンロード。[Artifact検収手順](artifact-verify.md)で一覧・ハッシュと独立manifestを照合し、ZIP内は既知のエントリだけ読み、画像の生成と視覚確認を区別する。通常保持期間は1日。
 6. 結果確認後に自分で作った検証Issueを閉じる。必要な証跡はdocsに記録。未完了なら状況をそのまま記録し、推測で成功にしない。
 
 ## 新規チャットへの短い指示

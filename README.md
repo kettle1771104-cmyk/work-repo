@@ -58,10 +58,14 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 
 固定fixtureの実測: 316,613 → 1,424 bytes（99.55%削減、トークン数の実測ではない）。[検証記録](docs/lighthouse-smoke.md)。入力は信頼できるLighthouseレポートに限定し、要約を秘密除去・匿名化の保証とみなさない。
 
-## CLI・OSS互換性（技術実証中）
+## CLI・OSS互換性（一部実証済み）
 
 - [CLI検証](docs/cli-smoke.md)：Python・Node.js・Git・curl・jq・FFmpeg・ffprobeのバージョンと固定fixtureの実行結果を確認する。所有者用Issueタイトルは `[work-repo] cli-smoke`。任意コマンドは受け付けない。
 
 ## 別チャットからの利用
 
 [共通基盤利用ガイド](docs/usage.md) を参照。既存ツールの選択、コネクタ操作、実行結果の確認、元プロジェクトへの移植方針を記載。
+
+## Artifact検収
+
+[検収ツールと手順](docs/artifact-verify.md)。ZIPの読み取り専用一覧・SHA-256照合。独立した期待manifestを使う。所有者Issue `[work-repo] artifact-smoke` は固定合成fixtureの開発検証のみ。実地検証の状態は記録参照。
