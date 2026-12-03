@@ -11,8 +11,8 @@ Validate the reusable work-repo diagnostic itself against two public test profil
 - Current workflow `browser-smoke.yml` includes local fixture and public profile test; on successful execution the artifact contains `browser-output/` and `public-output/`. Existing exact owner Issue title triggers both tests after this change. The workflow is a bounded development test, not a user-facing public arbitrary execution service.
 
 ## Evidence
-- [Run 47215358658](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47215358658): launched from main push; results pending at time of writing.
-- [Run 47215148848](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47215148848): separate Issue #6 test of previous local-only workflow; results pending at time of writing.
+- [Run 47215358658](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47215358658): success; all four public profiles returned HTTP 200. Local regression passed with Chromium 159.0.8154.6. Artifact 15778383121 (432194 bytes) downloaded and ZIP inspected; both Time-Ledger PNGs visually inspected in chat.
+- [Run 47215148848](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47215148848): success; separate Issue #6 test of previous local-only workflow; Issue closed. Current combined workflow's Issue path not yet separately run.
 
 ## Completion criteria
 - Local regression and all four public profile/viewport combinations complete.
@@ -21,3 +21,14 @@ Validate the reusable work-repo diagnostic itself against two public test profil
 - Decide whether local-only and public profile requests should be split before routine use. To generalize beyond fixed approved targets, design an independent security and policy review; use project-owned workflows or normal browsing for project-specific CI and routine site inspections.
 
 Superpowers: brainstorming (bounded feasibility spike), verification-before-completion (evidence gate). No full TDD/independent review; policy checks are embedded assertions, not a demonstrated red-green cycle.
+
+## Verified observations
+
+| Profile | HTTP | Horizontal overflow | JS errors | Blocked requests | Request failures |
+|---|---:|---|---:|---:|---:|
+| example desktop/mobile | 200 | false / false | 0 | 0 | 0 |
+| Time-Ledger desktop/mobile | 200 | false / false | 0 | 0 | 0 |
+
+Time-Ledger title, ja language, description, canonical, robots index,follow, viewport metadata, H1 count 1 were present for both viewports. Desktop screenshot shows two-column input/result layout and version v0.1.5; mobile screenshot shows the vertically arranged input section. Only viewport capture, not full-page inspection or interaction testing. No blocked requests observed in this run; does not prove general isolation or ordinary-browser equivalence. The screenshot and JSON artifact expires after one day; durable evidence is this document and run log. No SEO ranking claim.
+
+Status: the generic public profile capability and actual project constraint (capturing deployed page for visual inspection) were demonstrated. No broader security review or arbitrary target support. No ongoing CI monitoring of the external site.
