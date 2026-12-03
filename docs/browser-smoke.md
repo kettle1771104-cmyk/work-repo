@@ -19,8 +19,8 @@ Verify that a standard GitHub-hosted runner can install Playwright, render a rep
 1. PASS — installation and browser job successful.
 2. PASS — logs and result JSON confirm HTTP 200 and PASS: button clicked.
 3. PASS — downloaded artifact via GitHub connector, inspected known ZIP entries, and visually inspected both PNGs.
-4. OPEN — browser-specific owner-only Issue trigger not yet tested (HTTP smoke Issue trigger previously verified).
-5. README distinguishes verified push-based browser execution from untested browser Issue trigger.
+4. PASS — owner Issue #6 triggered [run 47215148848](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47215148848) with exact issue correlation; local browser test and upload succeeded. This run tested the previous local-only workflow before public profiles were added.
+5. README distinguishes the verified local-only run from the newer public-profile test.
 
 ## AI tooling
 Context7: queried official Playwright API/CI and OS requirements. Superpowers: read brainstorming, writing-plans, TDD, verification-before-completion and systematic-debugging guidance; used evidence-based failure diagnosis. This bounded spike did not implement a full TDD/red-green workflow or independent review. AGENTS.md records optional use of both tools; neither is a runtime dependency.
