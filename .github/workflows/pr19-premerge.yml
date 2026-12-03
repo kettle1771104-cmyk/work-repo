@@ -1,0 +1,24 @@
+name: PR 19 isolated premerge verification
+on:
+  push:
+    branches: [verify/pr-19-1981a63]
+    paths: ['.github/workflows/pr19-premerge.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'kettle1771104-cmyk/work-repo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '7bd15d67bff45f22a40662f69e0834e30e825e56'
+          persist-credentials: false
+      - name: Verify fixed merge candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "7bd15d67bff45f22a40662f69e0834e30e825e56"
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
+          node --test tests/browser_policy.test.cjs tests/lighthouse_summary.test.cjs
+      - name: Generate synthetic artifact fixture
+        run: python3 tools/artifact_fixture.py
