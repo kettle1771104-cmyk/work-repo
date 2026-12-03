@@ -8,6 +8,8 @@ on:
       - 'skills/work-repo-selector/SKILL.md'
       - 'tools/sync_skill_index.py'
       - 'tests/test_skill_index.py'
+      - 'tools/sitemap_check.py'
+      - 'tests/test_sitemap_check.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
@@ -17,6 +19,8 @@ on:
       - 'skills/work-repo-selector/SKILL.md'
       - 'tools/sync_skill_index.py'
       - 'tests/test_skill_index.py'
+      - 'tools/sitemap_check.py'
+      - 'tests/test_sitemap_check.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read

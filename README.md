@@ -70,3 +70,7 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 ## Artifact検収
 
 [検収ツールと手順](docs/artifact-verify.md)。ZIPの読み取り専用一覧・SHA-256照合。独立した期待manifestを使う。所有者Issue `[work-repo] artifact-smoke` は固定合成fixtureの開発検証のみ。実地検証の状態は記録参照。
+
+## Sitemapのローカル検査（実証中）
+
+[検査手順](docs/sitemap-check.md)。取得済みXML/テキストとrobots宣言をオフラインで検査。実際の索引状態・クロール許可は対象外。
