@@ -34,12 +34,12 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 
 - [検証記録と制約](docs/browser-smoke.md)・[Workflow](.github/workflows/browser-smoke.yml)・[実行成功記録](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47214147854)
 - main push による実行、Chromium でのクリック、PNG/JSON Artifact の取得、チャットでの画像の視覚確認を実証済み。
-- 所有者用 Issue タイトルは `[work-repo] browser-smoke`（この Workflow 固有の Issue 起動は未実証）。Artifact 名は `browser-smoke-<run_id>`。
-- 任意 URL や実サイトは対象外。外部サイトへ展開する前に Playwright の現行版・安全な入力制限・規約を確認する。
+- 所有者用 Issue タイトルは `[work-repo] browser-smoke`（旧ローカル専用版で Issue #6 起動を実証済み。現行の公開プロフィール併用版は push で実証）。Artifact 名は `browser-smoke-<run_id>`。
+- 任意 URL は対象外。現行版の固定公開プロフィールの検証は次節参照。
 
-## 公開サイト診断（技術実証中）
+## 公開サイト診断（固定プロフィールの技術実証済み）
 
 - [設計・制約・検証記録](docs/public-browser-probe.md)、[診断スクリプト](tools/public_browser_probe.cjs)。
 - 現行 browser-smoke Workflow は固定ローカル fixture に加え、example.com と公開 Time-Ledger を対象とする開発支援ツール自体の検証を行う。Playwright 1.65.2 に更新。
-- PC・スマホの PNG、メタデータ、横方向の表示崩れ等を確認する。任意URL・認証・フォーム送信は未提供。実行成功・画像読取は検証記録を確認してから判断する。
+- PC・スマホの PNG、メタデータ、横方向の表示崩れ等を確認する。任意URL・認証・フォーム送信は未提供。[push 実行](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47215358658) で4プロフィールの HTTP 200・PNG/JSON 生成・ダウンロード、Time-Ledger の PC/スマホ画像の視覚確認を実証済み。ネットワーク遮断は完全なセキュリティ境界ではない。
 - 対象サイト固有の CI や定期監視は元リポジトリで行う。
