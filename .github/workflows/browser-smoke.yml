@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/browser-smoke.yml'
       - 'tools/browser_smoke.cjs'
+      - 'tools/public_browser_probe.cjs'
   issues:
     types: [opened]
   workflow_dispatch:
@@ -34,15 +35,19 @@ jobs:
         run: |
           node --version
           npm --version
-          npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.65.2
           ./node_modules/.bin/playwright install --with-deps chromium
       - name: Verify fixed local browser fixture
         run: node tools/browser_smoke.cjs
+      - name: Verify public diagnostic profiles
+        run: node tools/public_browser_probe.cjs
       - name: Upload screenshots and result
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: browser-smoke-${{ github.run_id }}
-          path: browser-output/
+          path: |
+            browser-output/
+            public-output/
           retention-days: 1
           if-no-files-found: warn
