@@ -7,6 +7,8 @@ on:
       - '.github/workflows/browser-smoke.yml'
       - 'tools/browser_smoke.cjs'
       - 'tools/public_browser_probe.cjs'
+      - 'tools/browser_policy.cjs'
+      - 'tests/browser_policy.test.cjs'
   issues:
     types: [opened]
   workflow_dispatch:
@@ -24,25 +26,39 @@ jobs:
        (github.event_name == 'issues' &&
         github.event.issue.user.id == 350548397 &&
         github.event.sender.id == 350548397 &&
-        github.event.issue.title == '[work-repo] browser-smoke'))
+        (github.event.issue.title == '[work-repo] browser-smoke' ||
+         github.event.issue.title == '[work-repo] browser-probe example' ||
+         github.event.issue.title == '[work-repo] browser-probe time-ledger')))
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Validate exact request
+        id: request
+        run: node tools/browser_policy.cjs
+      - name: Test request policy
+        if: steps.request.outputs.mode != 'none'
+        run: node --test tests/browser_policy.test.cjs
       - name: Install pinned Playwright
+        if: steps.request.outputs.mode != 'none'
         run: |
           node --version
           npm --version
           npm install --no-save --ignore-scripts --no-package-lock playwright@1.65.2
           ./node_modules/.bin/playwright install --with-deps chromium
       - name: Verify fixed local browser fixture
+        if: steps.request.outputs.mode == 'local' || steps.request.outputs.mode == 'regression'
         run: node tools/browser_smoke.cjs
-      - name: Verify public diagnostic profiles
-        run: node tools/public_browser_probe.cjs
+      - name: Verify example diagnostic profile
+        if: steps.request.outputs.mode == 'example' || steps.request.outputs.mode == 'regression'
+        run: node tools/public_browser_probe.cjs example
+      - name: Verify Time-Ledger diagnostic profile
+        if: steps.request.outputs.mode == 'time-ledger'
+        run: node tools/public_browser_probe.cjs time-ledger
       - name: Upload screenshots and result
-        if: always()
+        if: always() && steps.request.outcome == 'success' && steps.request.outputs.mode != 'none'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: browser-smoke-${{ github.run_id }}

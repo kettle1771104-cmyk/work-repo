@@ -30,16 +30,19 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 詳細と残課題: [Phase 0 検証記録](docs/phase-0.md)。
 
 
-## Playwright ブラウザ検証（固定 fixture）
+## ブラウザ診断（登録済みプロフィール）
 
-- [検証記録と制約](docs/browser-smoke.md)・[Workflow](.github/workflows/browser-smoke.yml)・[実行成功記録](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47214147854)
-- main push による実行、Chromium でのクリック、PNG/JSON Artifact の取得、チャットでの画像の視覚確認を実証済み。
-- 所有者用 Issue タイトルは `[work-repo] browser-smoke`（旧ローカル専用版で Issue #6 起動を実証済み。現行の公開プロフィール併用版は push で実証）。Artifact 名は `browser-smoke-<run_id>`。
-- 任意 URL は対象外。現行版の固定公開プロフィールの検証は次節参照。
+所有者の新規 Issue タイトルを次のいずれかに完全一致させる。本文は実行入力として使用しない。
 
-## 公開サイト診断（固定プロフィールの技術実証済み）
+| Issue タイトル | 対象 |
+| --- | --- |
+| `[work-repo] browser-smoke` | ローカルの操作・画像 fixture のみ |
+| `[work-repo] browser-probe example` | example.com の PC・スマホ診断 |
+| `[work-repo] browser-probe time-ledger` | 公開 Time-Ledger の PC・スマホ診断（ツール自体の限定的な開発検証のみ） |
 
-- [設計・制約・検証記録](docs/public-browser-probe.md)、[診断スクリプト](tools/public_browser_probe.cjs)。
-- 現行 browser-smoke Workflow は固定ローカル fixture に加え、example.com と公開 Time-Ledger を対象とする開発支援ツール自体の検証を行う。Playwright 1.65.2 に更新。
-- PC・スマホの PNG、メタデータ、横方向の表示崩れ等を確認する。任意URL・認証・フォーム送信は未提供。[push 実行](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47215358658) で4プロフィールの HTTP 200・PNG/JSON 生成・ダウンロード、Time-Ledger の PC/スマホ画像の視覚確認を実証済み。ネットワーク遮断は完全なセキュリティ境界ではない。
-- 対象サイト固有の CI や定期監視は元リポジトリで行う。
+- 実行名の `issue-<番号>` で run を特定し、job logs と `browser-smoke-<run_id>` Artifact を取得。1日保持。
+- main の対象ファイル変更 push はローカルと example のみを回帰検証する。手動 dispatch はローカルのみ。
+- 所有者 ID・イベント・正確なタイトルをブラウザ導入前に再検証。任意 URL、コマンド、認証、フォーム送信は禁止。
+- 同一オリジン GET/HEAD のみに制限するが、OS レベルのネットワーク隔離ではない。対象サイトの通常ブラウザ表示と異なりうる。
+- [従来のブラウザ実証](docs/browser-smoke.md)・[公開サイト実証](docs/public-browser-probe.md)・[今回の選択方式と検証状況](docs/browser-profile-routing.md)
+- 本ツールを個別プロジェクトで継続的に使う場合はコードを元リポジトリの CI で使用する。work-repo で他プロジェクトの CI や監視を代替しない。

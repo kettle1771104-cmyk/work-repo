@@ -1,12 +1,8 @@
 // Read-only public fixture validation. Fixed targets, not a general URL service.
-const { chromium } = require('playwright');
+const {selectProfile} = require('./browser_policy.cjs');
 const fs = require('node:fs/promises');
 const assert = require('node:assert/strict');
 
-const profiles = [
-  {id:'example', url:'https://example.com/'},
-  {id:'time-ledger', url:'https://time-ledger.kettle1771104.workers.dev/'},
-];
 const viewports = [
   {id:'desktop', width:1440, height:900},
   {id:'mobile', width:390, height:844},
@@ -69,6 +65,9 @@ async function inspect(browser, target, vp) {
 }
 
 async function main() {
+  if(process.argv.length !== 3) throw new Error('Exactly one profile is required');
+  const target=selectProfile(process.argv[2]);
+  const {chromium}=require('playwright');
   // Policy assertions before starting Chromium.
   const o='https://example.com';
   assert.equal(allowed(o+'/', 'GET',o),true);
@@ -79,7 +78,7 @@ async function main() {
   const browser=await chromium.launch({headless:true});
   const results=[];
   try {
-    for (const target of profiles) for (const vp of viewports) {
+    for (const vp of viewports) {
       try {
         const result=await inspect(browser,target,vp);
         results.push(result);
@@ -95,4 +94,4 @@ async function main() {
     await fs.writeFile('public-output/result.json',JSON.stringify(results,null,2)+'\n');
   }
 }
-main().catch(e=>{console.error(e.name);process.exitCode=1;});
+main().catch(e=>{console.error(e.name + ': browser probe failed');process.exitCode=1;});
