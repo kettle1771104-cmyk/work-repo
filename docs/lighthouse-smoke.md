@@ -10,4 +10,10 @@ Feasibility spike for a reusable audit tool. Fixed loopback HTML fixture with kn
 - Performance is a single synthetic lab measurement, not field Core Web Vitals, nor evidence of SEO rank. Local HTTP fixture scores are not production scores. HTML is only a generated report; no external page evaluation in this spike.
 - Before broader adoption: dependency lockfile and security review; run project-specific audits in original project CI, not as a hosted free CI proxy. No full TDD or independent review for this feasibility spike.
 
-Status: implemented; remote execution pending.
+Status: fixed local audit verified. [Run 47218145561](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47218145561) succeeded with Lighthouse 13.7.0, Chrome 158.0.8127.88, mobile, scores performance 100 / accessibility 75 / best-practices 96 / SEO 92. Known title passed; missing alt and unlabeled button both failed as expected. Artifact 15780820374 downloaded; JSON inspected, HTML present but not visually rendered.
+
+## Compact report v1
+
+- tools/lighthouse_summary.cjs exports summarize and supports a local CLI; no new dependencies, no network access. Standard categories only; scores 0–100 or null, referenced subperfect scored audit IDs deduplicated, errors and missing audits separate, other unscored modes counted; selected metrics preserve numeric units. Arbitrary raw details, requested URLs and warning text omitted. This is not anonymization or a substitute for the full report. Input size bound 50 MiB in CLI; not a public upload service.
+- Tests: local Node 22.16.0, five behavior tests fail against empty stub and all pass against implementation. Actual downloaded fixture JSON 316613 bytes → compact JSON 1424 bytes (99.55% smaller, not measured tokens), five issue IDs, zero audit errors or missing refs. Context7 official LHR format consulted. No new package installation for summarization.
+- CI now runs both existing policy tests and summary tests, generates compact.json, verifies known issues and matching category scores, then uploads report. Remote regression pending. No independent review. Project-specific CI belongs in its own repository.

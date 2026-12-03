@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/lighthouse-smoke.yml'
       - 'tools/lighthouse_smoke.cjs'
+      - 'tools/lighthouse_summary.cjs'
+      - 'tests/lighthouse_summary.test.cjs'
   issues:
     types: [opened]
   workflow_dispatch:
@@ -34,6 +36,9 @@ jobs:
         id: request
         run: |
           node -e 'const fs=require("node:fs");const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));const mode=process.env.GITHUB_REF==="refs/heads/main"&&(process.env.GITHUB_EVENT_NAME==="push"||process.env.GITHUB_EVENT_NAME==="workflow_dispatch"||(process.env.GITHUB_EVENT_NAME==="issues"&&e.action==="opened"&&e.issue?.user?.id===350548397&&e.sender?.id===350548397&&e.issue?.title==="[work-repo] lighthouse-smoke"));fs.appendFileSync(process.env.GITHUB_OUTPUT,"allowed="+String(mode)+"\n");'
+      - name: Test summary and browser policy
+        if: steps.request.outputs.allowed == 'true'
+        run: node --test tests/*.test.cjs
       - name: Install pinned Lighthouse
         if: steps.request.outputs.allowed == 'true'
         run: |
@@ -45,6 +50,12 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: node tools/lighthouse_smoke.cjs
+      - name: Generate compact AI report
+        if: steps.request.outputs.allowed == 'true'
+        run: |
+          node tools/lighthouse_summary.cjs lighthouse-output/fixture.report.json > lighthouse-output/compact.json
+          node -e 'const assert=require("node:assert/strict");const s=require("./lighthouse-output/compact.json");assert.equal(s.auditErrors.length,0);assert.ok(s.issues.some(a=>a.id==="image-alt"));assert.ok(s.issues.some(a=>a.id==="button-name"));const original=require("./lighthouse-output/summary.json");assert.deepEqual(s.categories,original.categories);console.log(JSON.stringify(s));'
+          wc -c lighthouse-output/fixture.report.json lighthouse-output/compact.json
       - name: Upload fixture reports
         if: always() && steps.request.outputs.allowed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
