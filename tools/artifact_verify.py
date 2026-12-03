@@ -44,7 +44,6 @@ def inspect_zip(path, *, expected=None, max_bytes=512*1024*1024, max_files=10000
                         key=normalized[:i]; original=tuple(parts[:i]); directory=i<len(parts) or isdir
                         if key in nodes and nodes[key]!=(original,directory): raise VerifyError('path collision')
                         nodes[key]=(original,directory)
-                    if isdir: continue
                     digest=hashlib.sha256(); size=0
                     with z.open(e) as data:
                         while chunk:=data.read(65536):
@@ -52,6 +51,7 @@ def inspect_zip(path, *, expected=None, max_bytes=512*1024*1024, max_files=10000
                             if size>e.file_size or total>max_bytes: raise VerifyError('stream size limit')
                             digest.update(chunk)
                     if size!=e.file_size: raise VerifyError('size mismatch')
+                    if isdir: continue
                     files.append({'path':name,'size':size,'sha256':digest.hexdigest()})
                 files.sort(key=lambda x:x['path'])
             if expected is not None:
