@@ -7,15 +7,7 @@
 - 実行に秘密、私有情報、契約制限データを使用しない。任意コマンド・任意URLサービス化は禁止。
 
 ## 機能選択
-| 目的 | ツール/操作 | 参照 |
-|---|---|---|
-| HTTP接続・DNS/TCP/TLS/HTTPの切り分け | smoke | network-probe.md / phase-0.md |
-| 画面取得・ブラウザ操作の確認 | browser-smoke / browser-probe example | browser-profile-routing.md |
-| 公開ページの画面取得実証 | browser-probe time-ledger（限定実証） | public-browser-probe.md |
-| SEO/性能/アクセシビリティ診断実証 | lighthouse-smoke | lighthouse-smoke.md |
-| Lighthouse JSONの圧縮 | ローカル node tools/lighthouse_summary.cjs report.json | lighthouse-smoke.md |
-| Artifactの検収 | ローカル python3 tools/artifact_verify.py artifact.zip --manifest expected.json | artifact-verify.md |
-| CLIと音声処理の互換性確認 | cli-smoke（実証状況を確認） | cli-smoke.md |
+[軽量カタログ](tool-catalog.md) または生成された単一Skillの索引から選択する。実行時には最新の規則と該当ガイドを確認する。[同期方法](skill-index-sync.md)。
 
 ## GitHub コネクタの操作
 1. owner/repo を kettle1771104-cmyk/work-repo に固定し、READMEのコマンドを確認する。既存の実行結果があれば、不要な再実行を避ける。

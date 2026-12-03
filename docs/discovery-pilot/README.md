@@ -24,3 +24,6 @@ Creator brief: one instruction-only skill; no new MCP server, apps, hooks, autom
 
 ## State
 Preparation only. No independent trials or actual plugin installation beyond the owner's installation of Plugin Creator itself. Candidate wording is not a tested Skill. No change to current custom instructions or workflows.
+
+## 追記：同梱索引方式の限定試行
+所有者の承認により、Cの次の候補は軽量索引の同梱方式とする。旧記述のリモート索引のみの方針に優先する。生成・差分検査・私的な更新パッケージ生成を自動化するが、アカウント配布は必要時のみ。詳細は [同期手順](../skill-index-sync.md)。独立比較試験は未完了で、本採用・カスタム指示変更の判断は別。
