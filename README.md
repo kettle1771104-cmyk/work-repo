@@ -36,3 +36,10 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 - main push による実行、Chromium でのクリック、PNG/JSON Artifact の取得、チャットでの画像の視覚確認を実証済み。
 - 所有者用 Issue タイトルは `[work-repo] browser-smoke`（この Workflow 固有の Issue 起動は未実証）。Artifact 名は `browser-smoke-<run_id>`。
 - 任意 URL や実サイトは対象外。外部サイトへ展開する前に Playwright の現行版・安全な入力制限・規約を確認する。
+
+## 公開サイト診断（技術実証中）
+
+- [設計・制約・検証記録](docs/public-browser-probe.md)、[診断スクリプト](tools/public_browser_probe.cjs)。
+- 現行 browser-smoke Workflow は固定ローカル fixture に加え、example.com と公開 Time-Ledger を対象とする開発支援ツール自体の検証を行う。Playwright 1.65.2 に更新。
+- PC・スマホの PNG、メタデータ、横方向の表示崩れ等を確認する。任意URL・認証・フォーム送信は未提供。実行成功・画像読取は検証記録を確認してから判断する。
+- 対象サイト固有の CI や定期監視は元リポジトリで行う。
