@@ -1,0 +1,55 @@
+name: Lighthouse fixture test
+run-name: lighthouse-smoke / ${{ github.event_name }} / issue-${{ github.event.issue.number || 'none' }} / ${{ github.run_number }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lighthouse-smoke.yml'
+      - 'tools/lighthouse_smoke.cjs'
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lighthouse-smoke-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: >-
+      github.repository == 'kettle1771104-cmyk/work-repo' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'issues' &&
+        github.event.issue.user.id == 350548397 &&
+        github.event.sender.id == 350548397 &&
+        github.event.issue.title == '[work-repo] lighthouse-smoke'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate exact request
+        id: request
+        run: |
+          node -e 'const fs=require("node:fs");const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));const mode=process.env.GITHUB_REF==="refs/heads/main"&&(process.env.GITHUB_EVENT_NAME==="push"||process.env.GITHUB_EVENT_NAME==="workflow_dispatch"||(process.env.GITHUB_EVENT_NAME==="issues"&&e.action==="opened"&&e.issue?.user?.id===350548397&&e.sender?.id===350548397&&e.issue?.title==="[work-repo] lighthouse-smoke"));fs.appendFileSync(process.env.GITHUB_OUTPUT,"allowed="+String(mode)+"\n");'
+      - name: Install pinned Lighthouse
+        if: steps.request.outputs.allowed == 'true'
+        run: |
+          node --version
+          google-chrome --version
+          npm install --no-save --ignore-scripts --no-package-lock lighthouse@13.7.0
+      - name: Audit local fixture
+        if: steps.request.outputs.allowed == 'true'
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node tools/lighthouse_smoke.cjs
+      - name: Upload fixture reports
+        if: always() && steps.request.outputs.allowed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lighthouse-smoke-${{ github.run_id }}
+          path: lighthouse-output/
+          retention-days: 1
+          if-no-files-found: warn
