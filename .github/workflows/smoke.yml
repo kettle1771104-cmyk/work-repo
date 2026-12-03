@@ -1,4 +1,5 @@
 name: Tool smoke test
+run-name: smoke / ${{ github.event_name }} / issue-${{ github.event.issue.number || 'none' }} / ${{ github.run_number }}
 on:
   push:
     branches: [main]
