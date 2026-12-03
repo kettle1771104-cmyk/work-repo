@@ -1,0 +1,37 @@
+name: Windows task status fixture
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/task_status.ps1'
+      - 'tools/task_check.ps1'
+      - 'tests/task_status.test.ps1'
+      - '.github/workflows/task-status.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/task_status.ps1'
+      - 'tools/task_check.ps1'
+      - 'tests/task_status.test.ps1'
+      - '.github/workflows/task-status.yml'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Windows PowerShell syntax and synthetic classification
+        shell: powershell
+        run: |
+          $errorsFound = $false
+          foreach ($path in @('tools/task_check.ps1','tools/task_status.ps1','tests/task_status.test.ps1')) {
+            $tokens = $null; $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $path),[ref]$tokens,[ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) { $parseErrors | Write-Output; $errorsFound = $true }
+          }
+          if ($errorsFound) { throw 'PowerShell parsing failed' }
+          & ./tests/task_status.test.ps1
