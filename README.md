@@ -30,6 +30,9 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 詳細と残課題: [Phase 0 検証記録](docs/phase-0.md)。
 
 
-## 開発中の機能
+## Playwright ブラウザ検証（固定 fixture）
 
-- [Playwright ブラウザ検証](docs/browser-smoke.md)：固定ローカル fixture の操作・PNG 取得の実証。検証記録で成功を確認するまで実用機能として扱わない。
+- [検証記録と制約](docs/browser-smoke.md)・[Workflow](.github/workflows/browser-smoke.yml)・[実行成功記録](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47214147854)
+- main push による実行、Chromium でのクリック、PNG/JSON Artifact の取得、チャットでの画像の視覚確認を実証済み。
+- 所有者用 Issue タイトルは `[work-repo] browser-smoke`（この Workflow 固有の Issue 起動は未実証）。Artifact 名は `browser-smoke-<run_id>`。
+- 任意 URL や実サイトは対象外。外部サイトへ展開する前に Playwright の現行版・安全な入力制限・規約を確認する。
