@@ -1,0 +1,40 @@
+name: Tool smoke test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/smoke.yml'
+      - 'tools/http_probe.py'
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: smoke-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: >-
+      github.repository == 'kettle1771104-cmyk/work-repo' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'issues' &&
+        github.event.issue.user.id == 350548397 &&
+        github.event.sender.id == 350548397 &&
+        github.event.issue.title == '[work-repo] smoke'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test HTTP diagnostic on fixed fixture
+        run: python3 tools/http_probe.py
+      - name: Upload public test output
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: smoke-${{ github.run_id }}
+          path: result.json
+          retention-days: 1
+          if-no-files-found: error
