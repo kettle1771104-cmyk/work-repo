@@ -1,0 +1,1 @@
+work-repo共通開発支援の入口プラグインを試作したいです。GitHubの kettle1771104-cmyk/work-repo にある docs/discovery-pilot/README.md、skill-draft.txt、docs/tool-catalog.md を確認してください。既存GitHubコネクタを利用する単一Skillのみを候補とし、独自MCP、hooks、新規アプリ、実行の自動化は不要です。現行の公式仕様に従い、通常チャット・Work・Codexでの個人利用/配布可能性と制約を確認し、最小のパッケージ案・テスト手順を作ってください。独立A/B試験前の候補であり、公開・インストール・設定変更は承認なしに行わないでください。リポジトリへ保存する場合は差分とパスを先に提示してください。

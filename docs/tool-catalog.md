@@ -1,0 +1,13 @@
+# work-repo tool catalog (pilot)
+Prefer native tools and the project's approved environment. Consult this index only for unresolved development diagnostics or verification. Selection is not authorization to execute.
+
+| ID | Use / boundary | Environment; evidence | Guide |
+|---|---|---|---|
+| network | DNS/TCP/TLS/HTTP; not global availability | Python; fixed fixture verified | docs/network-probe.md |
+| browser | JS/UI/screenshots; not arbitrary URL | Playwright; fixed fixtures verified | docs/browser-profile-routing.md |
+| lighthouse | Lab audit; not indexing/ranking | Node/Chrome; local fixture verified | docs/lighthouse-smoke.md |
+| lighthouse-summary | Existing audit JSON; no browser | Node local; verified | docs/lighthouse-smoke.md |
+| artifact | ZIP inventory and independent manifest SHA-256; no extraction | Python local; ~1 MiB round trip verified | docs/artifact-verify.md |
+| cli | CLI compatibility; not arbitrary commands | Ubuntu fixture; FFmpeg absent, partial | docs/cli-smoke.md |
+
+Read access suffices for discovery. Before acting, read AGENTS.md and the selected guide. Owner-only fixed Issue operations are for work-repo tool development, not other-project CI. No secrets, private data, policy bypass or arbitrary remote execution. Sitemap/robots-specific checks, static dependency checks, Windows task/permission diagnostics: not implemented. If unavailable, report the gap; do not guess.
