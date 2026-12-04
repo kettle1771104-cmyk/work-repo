@@ -3,6 +3,23 @@ on:
   push:
     branches: [main]
     paths:
+      - 'AGENTS.md'
+      - 'docs/task-index.json'
+      - 'docs/network-probe.md'
+      - 'docs/artifact-verify.md'
+      - 'tools/artifact_verify.py'
+      - 'docs/git-handoff.md'
+      - 'docs/ci-receipt.md'
+      - 'docs/generation-check.md'
+      - 'docs/static-check.md'
+      - 'docs/delivery-check.md'
+      - 'docs/asset-check.md'
+      - 'docs/ux-review.md'
+      - 'docs/browser-smoke.md'
+      - 'docs/evidence-check.md'
+      - 'docs/skill-index-sync.md'
+      - 'docs/repo-index-layout.md'
+      - 'tools/browser_state_fixture.cjs'
       - 'docs/tool-catalog.md'
       - 'docs/discovery-pilot/skill-template.md'
       - 'skills/work-repo-selector/SKILL.md'
@@ -32,10 +49,32 @@ on:
       - 'tests/test_generation_check.py'
       - 'tools/delivery_check.py'
       - 'tests/test_delivery_check.py'
+      - 'tools/static_check.py'
+      - 'tests/test_static_check.py'
+      - 'tests/test_shell_pipeline.py'
+      - 'tools/evidence_check.py'
+      - 'tests/test_evidence_check.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
     paths:
+      - 'AGENTS.md'
+      - 'docs/task-index.json'
+      - 'docs/network-probe.md'
+      - 'docs/artifact-verify.md'
+      - 'tools/artifact_verify.py'
+      - 'docs/git-handoff.md'
+      - 'docs/ci-receipt.md'
+      - 'docs/generation-check.md'
+      - 'docs/static-check.md'
+      - 'docs/delivery-check.md'
+      - 'docs/asset-check.md'
+      - 'docs/ux-review.md'
+      - 'docs/browser-smoke.md'
+      - 'docs/evidence-check.md'
+      - 'docs/skill-index-sync.md'
+      - 'docs/repo-index-layout.md'
+      - 'tools/browser_state_fixture.cjs'
       - 'docs/tool-catalog.md'
       - 'docs/discovery-pilot/skill-template.md'
       - 'skills/work-repo-selector/SKILL.md'
@@ -65,6 +104,11 @@ on:
       - 'tests/test_generation_check.py'
       - 'tools/delivery_check.py'
       - 'tests/test_delivery_check.py'
+      - 'tools/static_check.py'
+      - 'tests/test_static_check.py'
+      - 'tests/test_shell_pipeline.py'
+      - 'tools/evidence_check.py'
+      - 'tests/test_evidence_check.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read
@@ -72,9 +116,13 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - run: python3 tools/sync_skill_index.py --check
+      - run: python3 tools/repo_index_check.py . --index docs/task-index.json
       - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
