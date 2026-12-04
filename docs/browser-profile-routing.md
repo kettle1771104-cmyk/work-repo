@@ -1,5 +1,7 @@
 # Browser profile routing — 2026-12-04 JST
 
+For task-based visual/UI review, see [UI/UX design and review guide](ux-review.md). Browser diagnostics alone do not establish usability.
+
 Purpose: split local regression and explicit fixed public profile runs. Keep the owner-only request mechanism, avoid repeated access to unrelated sites, and reject unknown or malformed input before browser installation. This is a small incremental design, not an arbitrary URL service.
 
 - `tools/browser_policy.cjs`: strict profile map and event selector. Issue action must be opened, both numeric IDs must match, title is case-sensitive. GitHub expression comparisons are case-insensitive, so a second exact check reads the trusted event file and emits only a fixed mode to GITHUB_OUTPUT.
