@@ -97,6 +97,28 @@ class DeliveryTests(unittest.TestCase):
                 self.assertIn('robots_header_review', result['reasons'])
         self.assertEqual(check(expected(), actual(x_robots_tag=['nofollow']), HTML)['page_markers'], 'clear')
 
+    def test_literal_canonical_is_not_a_marker(self):
+        marker=b'<link rel="canonical" href="https://example.com/page.html">'
+        for tag in ('textarea','title','xmp','iframe','noembed','noframes'):
+            with self.subTest(tag=tag):
+                body=HTML.replace(marker,f'<{tag}>'.encode()+marker+f'</{tag}>'.encode())
+                r=check(expected(body),actual(),body)
+                self.assertEqual(r['delivery'],'pass')
+                self.assertEqual(r['page_markers'],'review')
+                self.assertIn('canonical_mismatch_or_missing',r['reasons'])
+
+    def test_literal_noindex_is_not_a_directive(self):
+        body=HTML.replace(b'</head>',b'<title><meta name="robots" content="noindex"></title></head>')
+        r=check(expected(body),actual(),body)
+        self.assertNotIn('indexing_directive_marker',r['reasons'])
+        self.assertEqual(r['page_markers'],'clear')
+
+    def test_plaintext_and_self_closing_raw_context(self):
+        for prefix in (b'<plaintext>',b'<title/>',b'<textarea/>'):
+            with self.subTest(prefix=prefix):
+                body=prefix+HTML
+                self.assertEqual(check(expected(body),actual(),body)['page_markers'],'review')
+
 
 START = 'https://example.com/old'
 FINAL = 'https://example.com/new'

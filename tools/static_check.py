@@ -23,6 +23,7 @@ def identifier(value):
 
 
 class Page(HTMLParser):
+    CDATA_CONTENT_ELEMENTS = HTMLParser.CDATA_CONTENT_ELEMENTS + ('textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes')
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.ids = set()
@@ -30,8 +31,15 @@ class Page(HTMLParser):
         self.versions = []
         self.findings = Counter()
         self.inert = []
+        self.opaque = False
 
     def handle_starttag(self, tag, attrs):
+        if self.opaque:
+            return
+        if tag == 'plaintext':
+            self.opaque = True
+            self.findings['unsupported_context'] += 1
+            return
         # These contexts are not reliably represented by a lexical HTML parser.
         if tag in ('template', 'noscript', 'svg', 'math'):
             self.inert.append(tag)
@@ -71,6 +79,13 @@ class Page(HTMLParser):
                 self.findings['unsupported_idref'] += 1
             else:
                 self.refs.extend(('missing_idref', x) for x in values)
+
+    def handle_startendtag(self, tag, attrs):
+        if tag in self.CDATA_CONTENT_ELEMENTS or tag == 'plaintext':
+            self.opaque = True
+            self.findings['unsupported_context'] += 1
+            return
+        super().handle_startendtag(tag, attrs)
 
     def handle_endtag(self, tag):
         if self.inert and tag == self.inert[-1]:

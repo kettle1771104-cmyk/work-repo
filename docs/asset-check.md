@@ -21,3 +21,6 @@ In the target project's approved browser runner, register request/response/reque
 ### First hosted attempt and diagnostic follow-up
 
 Run 47359326038 / job 145132272752: fixed local browser passed, public profiles skipped, runtime fixture began but had no stage logs and was cancelled at the job deadline after about seven minutes. The cause of the hang is not established; no runtime trace receipt was produced. Add fixed stage logs, explicit locator/context/body/cleanup deadlines, server.closeAllConnections after close, and an overall watchdog that fails rather than silently passing. Context7 confirms Playwright Response.body has no timeout option. Local deadline-helper red against a stub (pending promise cancelled tests), green 3/3 on Node 22.16.0. Hosted diagnostic rerun is required; do not label the timeout fixed until actual runtime evidence passes.
+
+## Regression guard (#48, #49)
+Duplicate attributes on script/link/base and duplicate JSON keys anywhere in explicit weightsManifest inputs are non-success, not last-value-wins. Literal markup inside title/textarea and raw-text elements is not counted as asset references; plaintext and ambiguous self-closing raw-text tags request review. The parser remains lexical, not HTML5 conformance or runtime discovery.

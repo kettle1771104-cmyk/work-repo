@@ -48,3 +48,35 @@ class Assets(unittest.TestCase):
     def test_valid_bom_script(self):
         self.put('js/app.js',b'\xef\xbb\xbfconsole.log(1)')
         self.assertEqual(self.run_check()['status'],'ok')
+
+    def test_duplicate_asset_attributes(self):
+        for html in ('<script src="missing.js" src="js/app.js"></script>',
+                     '<link rel="stylesheet" href="missing.css" href="a.css">',
+                     '<link rel="stylesheet" rel="alternate" href="missing.css">',
+                     '<base href="/x/" href="/"><script src="js/app.js"></script>'):
+            with self.subTest(html=html):
+                r=self.run_html(html); self.assertNotEqual(r['status'],'ok')
+                self.assertIn('ambiguous_attributes',r['findings'])
+
+    def run_html(self,html):
+        self.put('index.html',html); return self.run_check()
+
+    def test_duplicate_manifest_keys(self):
+        for raw in ('{"weightsManifest":[{"paths":["missing.bin"],"paths":["weights.bin"]}]}',
+                    '{"weightsManifest":[],"weightsManifest":[{"paths":["weights.bin"]}]}'):
+            with self.subTest(raw=raw):
+                self.put('model/model.json',raw)
+                self.assertIn('invalid_manifest',self.run_check()['findings'])
+
+    def test_literal_asset_markup(self):
+        for tag in ('textarea','title','xmp','iframe','noembed','noframes'):
+            with self.subTest(tag=tag):
+                r=self.run_html(f'<{tag}><script src="missing.js"></script></{tag}><script src="js/app.js"></script>')
+                self.assertEqual(r['status'],'ok')
+                self.assertNotIn('missing',r['findings'])
+                self.assertTrue(any(x['path']=='js/app.js' for x in r['files']))
+
+    def test_plaintext_is_ambiguous(self):
+        r=self.run_html('<plaintext><script src="js/app.js"></script>')
+        self.assertNotEqual(r['status'],'ok')
+        self.assertFalse(any(x['path']=='js/app.js' for x in r['files']))

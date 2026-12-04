@@ -66,3 +66,6 @@ The actual [task index](task-index.json) provides seven topic routes with explic
 ### Entry document size observation (2026-12-05 JST)
 
 At main `42cc535`, the GitHub connector returned README.md (7704 UTF-8 bytes), AGENTS.md (2667), docs/usage.md (5361), and docs/task-index.json (2405). A full read of the former three would total 15732 document bytes; a full AGENTS+task-index read totals 5072, or 10660 fewer (67.8%) before task-specific documents. Both routes must still read the needed canonical guidance; if a known path or a smaller section suffices, use it directly. This arithmetic compares hypothetical full entry reads of the current documents, not before/after session performance, a mandatory baseline, total connector payload or actual tokens. In this observation the files were fetched explicitly to measure their lengths, not as independent trial arms. The real adoption is the maintained index and the CI check; independent task correctness and cost comparison remain open. Do not force additional reading to make a baseline look expensive.
+
+## Cross-platform path regression (#50)
+Reject case-insensitive .git components and any path component ending in a dot or ASCII space before filesystem access, on every OS. This conservative portable subset avoids Windows path aliases, not a general security boundary.

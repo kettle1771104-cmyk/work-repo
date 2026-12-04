@@ -52,3 +52,27 @@ class StaticTests(unittest.TestCase):
         out = json.dumps(check(raw, DATA, 'v1'))
         self.assertNotIn('private-marker', out)
         self.assertLess(len(out), 1024)
+
+    def test_literal_ids_do_not_resolve_fragments(self):
+        for tag in ('textarea','title','xmp','iframe','noembed','noframes'):
+            with self.subTest(tag=tag):
+                raw=HTML.replace(b'</body>',f'<a href="#ghost">Go</a><{tag}><div id="ghost"></div></{tag}></body>'.encode())
+                result=check(raw,DATA,'v1')
+                self.assertNotEqual(result['status'],'pass')
+                self.assertEqual(result['html_ids'],2)
+
+    def test_literal_version_marker_is_not_a_marker(self):
+        for tag in ('textarea','title','xmp','iframe','noembed','noframes'):
+            with self.subTest(tag=tag):
+                marker=b'<meta name="build-version" content="v1">'
+                raw=HTML.replace(marker,f'<{tag}>'.encode()+marker+f'</{tag}>'.encode())
+                self.assertIn('html_version',check(raw,DATA,'v1')['findings'])
+
+    def test_plaintext_and_self_closing_raw_context(self):
+        for prefix in (b'<plaintext>',b'<textarea/>',b'<title/>'):
+            with self.subTest(prefix=prefix):
+                self.assertNotEqual(check(prefix+HTML,DATA,'v1')['status'],'pass')
+
+    def test_normal_title_and_textarea(self):
+        raw=HTML.replace(b'</head>',b'<title>Example</title></head>').replace(b'</body>',b'<textarea>Example &lt;tag&gt;</textarea></body>')
+        self.assertEqual(check(raw,DATA,'v1')['status'],'pass')

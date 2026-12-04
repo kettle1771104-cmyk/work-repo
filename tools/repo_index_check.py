@@ -29,7 +29,8 @@ def read_text(path):
 def target(root, name):
     if (not isinstance(name, str) or not name or len(name) > 512 or
             any(c in name for c in '\\:\x00') or
-            any(p in ('', '.', '..', '.git') for p in name.split('/'))):
+            any(p in ('', '.', '..') or p.casefold() == '.git' or p.endswith(('.', ' '))
+                for p in name.split('/'))):
         raise ValueError('unsafe path')
     path = root
     for part in name.split('/'):
