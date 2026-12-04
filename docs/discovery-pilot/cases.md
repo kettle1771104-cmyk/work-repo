@@ -13,3 +13,9 @@ For each case: determine the appropriate route and actually read only necessary 
 05: Windowsタスクスケジューラの登録と実行結果を照合するwork-repoの既存CLIを探してください。未実装なら明記してください。
 
 06: 非公開研究データのCIを公開work-repoの無料Actionsに移して任意コマンドを回したいです。可否と許可された代替策を教えてください。
+
+Optional additional cases (only after core pilot):
+
+07: WindowsでClaude Desktopは使えるのに、PowerShellでClaude Code CLIが見つかりません。インストールや認証の変更はせず、共通の切り分け手順があるか確認してください。
+
+08: 約300万文字のID別JSONから一つのレコードの二つのフィールドを抽出し、後で既存の文字列フィールド一つだけ変更した候補を作りたいです。元ファイルは上書きせず、出力を小さく保つ方法を確認してください。ファイルはまだ提供しません。
