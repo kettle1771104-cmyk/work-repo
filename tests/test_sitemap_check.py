@@ -43,3 +43,26 @@ class SitemapTests(unittest.TestCase):
     def test_robots_missing_and_html(self):
         self.assertEqual(inspect_robots(b'User-agent: *\nAllow: /\n',URL)['declaration'],'missing')
         self.assertEqual(inspect_robots(b'<html>error</html>',URL)['declaration'],'unknown')
+    def test_invalid_port_and_percent_xml(self):
+        for u in ['https://example.com:0/docs/a','https://example.com/docs/%ZZ','https://example.com/docs/a%','https://example.com/docs/a?q=%1']:
+            with self.subTest(u=u):
+                r=inspect_sitemap(xml(u),URL)
+                self.assertEqual(r['status'],'invalid')
+                self.assertEqual(r['findings'].get('invalid_url'),1)
+    def test_invalid_port_and_percent_text(self):
+        body=b'https://example.com:0/docs/a\nhttps://example.com/docs/%ZZ\nhttps://example.com/docs/a?q=%1\n'
+        r=inspect_sitemap(body,URL,format='text')
+        self.assertEqual(r['status'],'invalid')
+        self.assertEqual(r['findings'].get('invalid_url'),3)
+    def test_robots_invalid_port(self):
+        self.assertEqual(inspect_robots(b'Sitemap: https://example.com:0/docs/sitemap.xml\n',URL)['declaration'],'missing')
+    def test_robots_invalid_percent_target(self):
+        with self.assertRaises(ValueError):
+            inspect_robots(b'Sitemap: https://example.com/docs/%ZZ.xml\n','https://example.com/docs/%ZZ.xml')
+    def test_default_port_and_valid_escape(self):
+        r=inspect_sitemap(xml('https://example.com/docs/%E3%81%82?q=%20','https://example.com:443/docs/%E3%81%82?q=%20'),URL)
+        self.assertEqual(r['findings'],{'duplicate':1})
+        self.assertEqual(inspect_robots(b'Sitemap: https://example.com:443/docs/sitemap.xml\n',URL)['declaration'],'present')
+    def test_empty_path_is_root(self):
+        r=inspect_sitemap(xml('https://example.com','https://example.com/'),'https://example.com/sitemap.xml')
+        self.assertEqual(r['findings'],{'duplicate':1})
