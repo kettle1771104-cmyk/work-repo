@@ -58,6 +58,7 @@ if __name__=='__main__':
     import sys
     if len(sys.argv)!=1: raise SystemExit('No arguments accepted')
     result=probe('example.com',443,'/')
+    result['fixture']='example-https-v1'
     output=json.dumps(result,sort_keys=True)
     pathlib.Path('network-result.json').write_text(output+'\n',encoding='utf-8'); print(output)
     # At least one direct family must return the expected complete response.
