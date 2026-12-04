@@ -4,7 +4,7 @@ When an authorized project's large JSON cannot be transmitted or updated as a wh
 
 ## Scope
 
-Python 3.10+ standard library. Trusted stable local files only, in the target project's authorized environment. No network, GitHub writes, workflow generation, arbitrary expressions, credentials or code execution. Input must be UTF-8 JSON without BOM, with a top-level object keyed by ID and object-valued records for selected IDs. Duplicate JSON keys and nonstandard constants are rejected. Existing project formats that do not fit this shape should use their own reviewed transformation. Never move private data to public work-repo or run another project's CI here.
+Python 3.10+ standard library. Trusted stable local files only, in the target project's authorized environment. No network, GitHub writes, workflow generation, arbitrary expressions, credentials or code execution. Input must be UTF-8 JSON without BOM, with a top-level object keyed by ID and object-valued records for selected IDs. Duplicate JSON keys, nonstandard constants and negative-zero numeric tokens (including integer, decimal and exponent forms) anywhere in the input are rejected. Ordinary zero, nonzero negative numbers and strings containing '-0' remain supported. Rejecting negative zero before conversion prevents loss of its sign in both selection and candidate generation; this is not a guarantee of lexical numeric representation preservation. Existing project formats that do not fit this shape should use their own reviewed transformation. Never move private data to public work-repo or run another project's CI here.
 
 ### Select only what is needed
 
@@ -33,3 +33,7 @@ Exit 0 success, nonzero input/output/validation failure. Failure receipts delibe
 ## Verification
 
 Local Linux: 10 original tests failed against an initial stub (12 failures, 4 errors across assertions/subtests), then 10 passed; additional CLI test passed (11 total). A synthetic ~2.9-million-character JSON preserved the other record and produced a receipt below 512 bytes. Source unchanged, exclusive output, stale SHA, missing/duplicate fields, nonfinite and precision-loss values tested. No real project data, connector transport remediation, Windows independent execution or production adoption tested. Existing PR CI checks the fixture and selector index.
+
+## Signed-zero regression (#33)
+
+PR #36 review identified integer `-0` silently becoming `0`. Local red-green verification: four additional tests, eight expected failures across subtests and CLI before the fix, then all 15 JSON guard tests passed. Candidate failure leaves the source unchanged and creates no output. No Windows or production data tested. Main integration of PR #36 passed 132/132 before this follow-up; this PR's full CI remains to be checked.

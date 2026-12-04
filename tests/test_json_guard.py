@@ -91,3 +91,38 @@ class JsonGuardTests(unittest.TestCase):
             selected = subprocess.run([sys.executable,str(script),'select',str(source),'--id','a','--field','name','--max-output-bytes','256'], capture_output=True, check=True)
             self.assertLessEqual(len(selected.stdout),256)
             self.assertEqual(json.loads(selected.stdout)['record'], {'name':'旧'})
+
+    def test_candidate_rejects_negative_zero_anywhere(self):
+        for token in ('-0', '-0.0', '-0.000e+5', '-0E-20'):
+            raw = ('{"a":{"name":"old"},"b":{"nested":[' + token + ']}}').encode()
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                candidate(raw, hashlib.sha256(raw).hexdigest(), 'a', 'name', 'old', 'new')
+
+    def test_selection_rejects_negative_zero_anywhere(self):
+        for token in ('-0', '-0.0', '-0.00E+9'):
+            raw = ('{"a":{"name":"old"},"b":{"number":' + token + '}}').encode()
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                inspect(raw, 'a', ['name'], 1024)
+
+    def test_ordinary_zero_and_negative_numbers_still_work(self):
+        raw = b'{"a":{"name":"old","values":[0,0.0,0e-9,-1,-0.125,"-0"]}}'
+        result, out = candidate(raw, hashlib.sha256(raw).hexdigest(), 'a', 'name', 'old', 'new')
+        self.assertEqual(json.loads(out), {'a':{'name':'new','values':[0,0.0,0.0,-1,-0.125,'-0']}})
+        self.assertEqual(inspect(raw, 'a', ['values'], 1024)['record']['values'], [0,0.0,0.0,-1,-0.125,'-0'])
+        self.assertEqual(result['changed_fields'], 1)
+
+    def test_cli_negative_zero_leaves_no_candidate(self):
+        import subprocess
+        import sys
+        script = Path(__file__).resolve().parents[1]/'tools/json_guard.py'
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            source, request, output = (root/name for name in ('source.json','request.json','candidate.json'))
+            raw = b'{"a":{"name":"old","number":-0}}'
+            source.write_bytes(raw)
+            request.write_text(json.dumps({'expected_sha256':hashlib.sha256(raw).hexdigest(),'id':'a','field':'name','old':'old','new':'new'}), encoding='utf-8')
+            completed = subprocess.run([sys.executable,str(script),'candidate',str(source),'--request',str(request),'--output',str(output)],capture_output=True)
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertEqual(json.loads(completed.stdout), {'status':'input_error'})
+            self.assertEqual(source.read_bytes(), raw)
+            self.assertFalse(output.exists())

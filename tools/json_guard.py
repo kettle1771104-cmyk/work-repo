@@ -25,12 +25,21 @@ def reject_constant(value):
     raise ValueError('nonstandard number')
 
 
+def checked_number(token, convert):
+    # Inspect the numeric token before int/float loses a negative zero sign.
+    # JSON has already validated the number grammar; exponent digits are irrelevant.
+    if token.startswith('-') and all(c in '0.' for c in token[1:].lower().split('e', 1)[0]):
+        raise ValueError('negative zero unsupported')
+    return convert(token)
+
+
 def parse(raw, *, exact=False):
     if len(raw) > MAX_INPUT:
         raise ValueError('input limit')
     return json.loads(raw.decode('utf-8'), object_pairs_hook=unique_pairs,
                       parse_constant=reject_constant,
-                      parse_float=Decimal if exact else float)
+                      parse_int=lambda token: checked_number(token, int),
+                      parse_float=lambda token: checked_number(token, Decimal if exact else float))
 
 
 def encode(value):
