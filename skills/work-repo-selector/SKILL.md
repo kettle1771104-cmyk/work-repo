@@ -7,7 +7,7 @@ description: Use when development work is blocked by CLI, network, browser or ar
 
 Prefer existing tools and the project's approved environment. If sufficient, stop here. This bundled catalog is a discovery snapshot, not current execution authority. For selection only, use it without contacting GitHub. For an unlisted capability or explicit request for the latest inventory, consult docs/tool-catalog.md if available.
 
-<!-- Catalog SHA-256: d7aea19b5f4ee90e6ab6b511d5cd07973272266d79d5d16f1e911f29965c6008 -->
+<!-- Catalog SHA-256: 491a97d206babace041072623955269da80a65a11f258b0a03c947e704a68e66 -->
 # work-repo tool catalog (pilot)
 Prefer native tools and the project's approved environment. Consult this index only for unresolved development diagnostics or verification. Selection is not authorization to execute.
 
@@ -24,6 +24,7 @@ Prefer native tools and the project's approved environment. Consult this index o
 | task-status | Windows scheduled task registration/run receipt; not application success | Windows PowerShell; mock fixture verified | docs/task-check.md |
 | resume-fixture | Transactional synthetic checkpoint/retry; not real job resumption | Python/SQLite local; fixture verified | docs/resume-fixture.md |
 | input-check | Saved flat CSV/JSON contract, date range, key coverage; not acquisition/computation | Python local; fixture verified | docs/input-check.md |
+| claude-cli | Windows Claude Code missing/shadowed CLI, launch/auth preflight; no install automation | Windows; adoption report, guide only | docs/windows-claude-cli.md |
 | cli | CLI compatibility; not arbitrary commands | Ubuntu fixture; FFmpeg absent, partial | docs/cli-smoke.md |
 
 Read access suffices for discovery. Before acting, read AGENTS.md and the selected guide. Owner-only fixed Issue operations are for work-repo tool development, not other-project CI. No secrets, private data, policy bypass or arbitrary remote execution. Robots crawl permission, live asset dependency tracing, live Windows task behavior and actual CLI network policy verification: not implemented. If unavailable, report the gap; do not guess.

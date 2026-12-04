@@ -90,3 +90,7 @@ AI・人間が再利用できる公開の開発支援ツールを開発・検証
 ## 中断復旧・保存入力の検収
 
 [中断復旧fixture](docs/resume-fixture.md)・[CSV/JSON入力契約](docs/input-check.md)。合成ジョブと保存済みデータの検査であり、本番自動再開やデータ取得・計算の代替ではない。[#13の利用先検証・引継ぎ](docs/issue-13-handoff.md)を参照。
+
+## Windows Claude Code CLI の起動前診断
+
+[未検出・Desktop競合・バイナリ起動・認証の切り分け](docs/windows-claude-cli.md)。手順のみ、実環境の導入事例に基づく。自動インストール・認証変更・公開CIでのレビューは行わない。
