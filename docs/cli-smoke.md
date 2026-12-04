@@ -14,3 +14,7 @@ Run locally on a suitable POSIX environment using python3 tools/cli_smoke.py. Ow
 ### Inherited Git configuration errors
 
 If the Git fixture fails with a missing indexed configuration key/value, use the [read-only Git configuration preflight](permission-probe.md#inherited-indexed-git-configuration-2026-12-04-13) in the same approved launch context and the control. This smoke test still uses the inherited environment; it does not automatically sanitize or retry a failed command. Treat configuration failure separately from denied access. Do not change ordinary Git settings or remove policy-provided configuration.
+
+### Windows Claude Code CLI が見つからない場合
+
+[起動前診断と復旧手順](windows-claude-cli.md)を先に参照。Ubuntuの固定CLI smokeはWindowsの実CLI検出・認証の代替ではない。

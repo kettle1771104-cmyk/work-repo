@@ -14,6 +14,7 @@ Prefer native tools and the project's approved environment. Consult this index o
 | task-status | Windows scheduled task registration/run receipt; not application success | Windows PowerShell; mock fixture verified | docs/task-check.md |
 | resume-fixture | Transactional synthetic checkpoint/retry; not real job resumption | Python/SQLite local; fixture verified | docs/resume-fixture.md |
 | input-check | Saved flat CSV/JSON contract, date range, key coverage; not acquisition/computation | Python local; fixture verified | docs/input-check.md |
+| claude-cli | Windows Claude Code missing/shadowed CLI, launch/auth preflight; no install automation | Windows; adoption report, guide only | docs/windows-claude-cli.md |
 | cli | CLI compatibility; not arbitrary commands | Ubuntu fixture; FFmpeg absent, partial | docs/cli-smoke.md |
 
 Read access suffices for discovery. Before acting, read AGENTS.md and the selected guide. Owner-only fixed Issue operations are for work-repo tool development, not other-project CI. No secrets, private data, policy bypass or arbitrary remote execution. Robots crawl permission, live asset dependency tracing, live Windows task behavior and actual CLI network policy verification: not implemented. If unavailable, report the gap; do not guess.
