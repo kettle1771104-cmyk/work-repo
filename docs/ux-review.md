@@ -44,3 +44,7 @@
 - 現時点ではガイド・記録様式のみ。新規Skill・OSS導入前に既存機能との重複と必要性を確認し、代表サイトで適用前後・競合比較を試す。未実施の利用者評価や実測値は記載しない。
 
 参考（一般原則と基準）: [Nielsen Norman Group: Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)、[GOV.UK: Make the service simple to use](https://www.gov.uk/service-manual/service-standard/point-4-make-the-service-simple-to-use)、[W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/)。
+
+## 動的パネルの整合性（#35の追加事例）
+
+検索や絞り込みの主要タスクでは、初期表示・入力・条件変更・解除・詳細参照・復帰ごとに、検索結果と全可視補足パネルが同じ対象・版を示すことを検証する。対象集合は独立した小さな期待fixtureで定義し、単に件数や操作成功だけで合格にしない。検索欄が大量一覧より先に発見でき、初期要約と全件詳細の重複が必要時だけ見えるかを実画面で確認する。改善前後の同一viewport/初期状態/タスクで可視文字量、文書高さ、検索欄位置、クリック/入力、明示スクロール、機械的到達時間を記録。読解・完全回答・実ユーザー価値は別に評価する。固定fixtureのブラウザ検証や実サイト比較の完了をこの文書から推定しない。

@@ -32,6 +32,9 @@ on:
       - 'tests/test_generation_check.py'
       - 'tools/delivery_check.py'
       - 'tests/test_delivery_check.py'
+      - 'tools/static_check.py'
+      - 'tests/test_static_check.py'
+      - 'tests/test_shell_pipeline.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
@@ -65,6 +68,9 @@ on:
       - 'tests/test_generation_check.py'
       - 'tools/delivery_check.py'
       - 'tests/test_delivery_check.py'
+      - 'tools/static_check.py'
+      - 'tests/test_static_check.py'
+      - 'tests/test_shell_pipeline.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read
@@ -72,6 +78,9 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

@@ -7,7 +7,7 @@ description: Use when development work is blocked by CLI, network, browser or ar
 
 Prefer existing tools and the project's approved environment. If sufficient, stop here. This bundled catalog is a discovery snapshot, not current execution authority. For selection only, use it without contacting GitHub. For an unlisted capability or explicit request for the latest inventory, consult docs/tool-catalog.md if available.
 
-<!-- Catalog SHA-256: 42173751caa89eae427e89d6ebea9a51e0133eb7be9184c3e6e53f6164cd463f -->
+<!-- Catalog SHA-256: 61bacf585bfb7437b31c16acc8b4fd5c762da0e88318238e568ba937e21ea1a8 -->
 # work-repo tool catalog (pilot)
 Prefer native tools and the project's approved environment. Consult this index only for unresolved development diagnostics or verification. Selection is not authorization to execute.
 
@@ -30,6 +30,7 @@ Prefer native tools and the project's approved environment. Consult this index o
 | ci-receipt | Saved run/job/required-step and checked SHA comparison; not provenance proof | Python local; fixture verified | docs/ci-receipt.md |
 | generation-check | Committed generated blob hashes and allowed changed paths; not a generator | Python/Git local; fixture verified | docs/generation-check.md |
 | delivery-check | Saved response/body identity, static SEO markers, simple saved robots prefix rules | Python local; fixture verified | docs/delivery-check.md |
+| static-check | Saved HTML IDs/references and explicit JSON record/version contract; not DOM | Python local; fixture verified | docs/static-check.md |
 | cli | CLI compatibility; not arbitrary commands | Ubuntu fixture; FFmpeg absent, partial | docs/cli-smoke.md |
 
 Read access suffices for discovery. Before acting, read AGENTS.md and the selected guide. Owner-only fixed Issue operations are for work-repo tool development, not other-project CI. No secrets, private data, policy bypass or arbitrary remote execution. Actual crawler access, full robots rule evaluation, live asset dependency tracing, live Windows task behavior and actual CLI network policy verification: not implemented. If unavailable, report the gap; do not guess.
