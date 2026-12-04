@@ -35,6 +35,8 @@ on:
       - 'tools/static_check.py'
       - 'tests/test_static_check.py'
       - 'tests/test_shell_pipeline.py'
+      - 'tools/evidence_check.py'
+      - 'tests/test_evidence_check.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
@@ -71,6 +73,8 @@ on:
       - 'tools/static_check.py'
       - 'tests/test_static_check.py'
       - 'tests/test_shell_pipeline.py'
+      - 'tools/evidence_check.py'
+      - 'tests/test_evidence_check.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read
