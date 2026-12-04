@@ -11,6 +11,8 @@ on:
       - 'tests/browser_policy.test.cjs'
       - 'tools/runtime_asset_fixture.cjs'
       - 'tests/runtime_asset_fixture.test.cjs'
+      - 'tools/fixture_deadline.cjs'
+      - 'tests/deadline.test.cjs'
       - 'tests/pr_policy.test.cjs'
   pull_request:
     branches: [main]
@@ -22,6 +24,8 @@ on:
       - 'tests/browser_policy.test.cjs'
       - 'tools/runtime_asset_fixture.cjs'
       - 'tests/runtime_asset_fixture.test.cjs'
+      - 'tools/fixture_deadline.cjs'
+      - 'tests/deadline.test.cjs'
       - 'tests/pr_policy.test.cjs'
   issues:
     types: [opened]
@@ -60,7 +64,7 @@ jobs:
         run: node tools/browser_policy.cjs
       - name: Test request policy
         if: steps.request.outputs.mode != 'none'
-        run: node --test tests/browser_policy.test.cjs tests/pr_policy.test.cjs tests/runtime_asset_fixture.test.cjs
+        run: node --test tests/browser_policy.test.cjs tests/pr_policy.test.cjs tests/runtime_asset_fixture.test.cjs tests/deadline.test.cjs
       - name: Install pinned Playwright
         if: steps.request.outputs.mode != 'none'
         run: |
@@ -78,6 +82,7 @@ jobs:
         if: steps.request.outputs.mode == 'time-ledger'
         run: node tools/public_browser_probe.cjs time-ledger
       - name: Verify fixed runtime dependency fixture
+        timeout-minutes: 2
         if: steps.request.outputs.mode == 'local' || steps.request.outputs.mode == 'regression'
         run: node tools/runtime_asset_fixture.cjs
       - name: Upload screenshots and result

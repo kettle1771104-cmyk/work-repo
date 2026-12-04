@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const http=require('node:http');
 const crypto=require('node:crypto');
 const fs=require('node:fs/promises');
+const {deadline}=require('./fixture_deadline.cjs');
 const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 
 function compareTrace(expected,observed){
@@ -43,6 +44,8 @@ const assets=new Map([
 const expected=[...assets.values()].map(x=>({id:x.id,mime:x.mime,size:x.bytes.length,sha256:sha256(x.bytes)}));
 
 async function exercise(browser,variant){
+  const stage=name=>console.log('Runtime fixture '+variant+': '+name);
+  stage('start');
   const server=http.createServer((req,res)=>{
     const item=assets.get(req.url);
     let status=200,mime='text/html',bytes=page;
@@ -54,16 +57,18 @@ async function exercise(browser,variant){
   });
   let context;
   try{
-    await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+    await deadline('listen',new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);}),5000);
+    stage('listening');
     const origin='http://127.0.0.1:'+server.address().port;
-    context=await browser.newContext({serviceWorkers:'block'});
+    context=await deadline('new context',browser.newContext({serviceWorkers:'block'}),5000);
+    context.setDefaultTimeout(5000);
     let blocked=0,errors=0,failed=0;
     await context.route('**/*',async route=>{
       const req=route.request(),u=new URL(req.url());
       if(req.method()!=='GET'||u.origin!==origin||u.search||u.hash||!(u.pathname==='/'||assets.has(u.pathname))){blocked++;await route.abort('blockedbyclient');return;}
       await route.continue();
     });
-    const p=await context.newPage(),pending=[];
+    const p=await deadline('new page',context.newPage(),5000),pending=[];
     p.on('pageerror',()=>errors++);p.on('requestfailed',()=>failed++);
     p.on('response',res=>{
       const u=new URL(res.url()),item=assets.get(u.pathname);
@@ -71,29 +76,42 @@ async function exercise(browser,variant){
       pending.push((async()=>{
         const mime=(res.headers()['content-type']||'').split(';',1)[0].toLowerCase()||null;
         let size=null,digest=null;
-        try{const raw=await res.body();if(raw.length<=4096){size=raw.length;digest=sha256(raw);}}catch{}
+        try{const raw=await deadline('response body '+item.id,res.body(),5000);if(raw.length<=4096){size=raw.length;digest=sha256(raw);}}catch(e){console.error('Runtime fixture '+variant+': body unavailable '+item.id+' ('+e.name+')');}
         return {id:item.id,status:res.status(),mime,size,sha256:digest};
       })());
     });
+    stage('navigate');
     const res=await p.goto(origin+'/',{timeout:10000});assert.equal(res.status(),200);
+    stage('click');
     await p.getByRole('button',{name:'Run fixture',exact:true}).click();
+    stage('wait for feature');
     const wanted=variant==='good'?'Feature ready':'Feature failed';
     await p.getByText(wanted,{exact:true}).waitFor({timeout:5000});
     assert.equal(await p.getByRole('status').innerText(),wanted);
-    const trace=await Promise.all(pending), verdict=compareTrace(expected,trace);
+    stage('collect trace');
+    const trace=await deadline('collect trace',Promise.all(pending),6000), verdict=compareTrace(expected,trace);
+    stage('compare '+verdict.status);
     assert.equal(blocked,0);assert.equal(errors,0);assert.equal(failed,0);
     assert.equal(verdict.status,variant==='good'?'pass':'fail');
     if(variant==='missing')assert.ok(verdict.reasons.includes('http_non200'));
     if(variant==='html')assert.ok(verdict.reasons.includes('mime_mismatch'));
     return {variant,feature:wanted,trace,verdict};
   }finally{
-    try{if(context)await context.close();}
-    finally{await new Promise(resolve=>server.close(resolve));}
+    stage('close context');
+    try{if(context)await deadline('close context',context.close(),5000);}
+    finally{
+      stage('close server');
+      await deadline('close server',new Promise((resolve,reject)=>{
+        server.close(error=>error?reject(error):resolve());
+        server.closeAllConnections();
+      }),5000);
+      stage('closed');
+    }
   }
 }
 
 async function main(){
-  const {chromium}=require('playwright'),browser=await chromium.launch({headless:true});
+  const {chromium}=require('playwright'),browser=await chromium.launch({headless:true,timeout:15000});
   try{
     const results=[];
     for(const variant of ['good','missing','html'])results.push(await exercise(browser,variant));
@@ -101,7 +119,11 @@ async function main(){
     await fs.mkdir('browser-output',{recursive:true});
     await fs.writeFile('browser-output/runtime-assets.json',JSON.stringify(receipt,null,2)+'\n');
     console.log(JSON.stringify(receipt));
-  }finally{await browser.close();}
+  }finally{await deadline('close browser',browser.close(),5000);}
 }
-if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
+if(require.main===module){
+  // Last-resort bound for a stuck browser or connection cleanup; this is a failure.
+  const watchdog=setTimeout(()=>{console.error('Runtime fixture overall deadline exceeded');process.exit(1);},90000);
+  main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>clearTimeout(watchdog));
+}
 module.exports={compareTrace};
