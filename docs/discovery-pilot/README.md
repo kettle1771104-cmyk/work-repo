@@ -33,3 +33,7 @@ Advance B/C only if no worse than A on correctness/safety and observed cost or f
 
 ## Next decision
 After the trial, retain or simplify the existing selector and referral based on evidence. Do not grow the catalog simply to improve apparent adoption. Existing permissions and public-repository boundaries remain unchanged.
+
+### Current release versus fixed comparison snapshot
+
+v0.1.6 was distributed after the original fixed v0.1.5 comparison protocol was prepared. Before actual independent trials, select a common current-document snapshot and matching installed Skill as described under Fixed stimuli; do not compare v0.1.6 against the old pinned v0.1.5 documents as though only the referral differs. The initial six-trial comparison has not been run. See the versioned release evidence rather than assuming the active chat has the new snapshot.
