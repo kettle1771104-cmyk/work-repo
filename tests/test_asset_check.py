@@ -33,3 +33,18 @@ class Assets(unittest.TestCase):
         self.put('model/model.json',json.dumps({'weightsManifest':[{'paths':['%2e%2e/secret'],'weights':[]}]})); self.assertEqual(self.run_check()['findings']['unsafe_path'],1)
     def test_invalid_manifest_structure(self):
         self.put('model/model.json','{"weightsManifest":[]}'); self.assertEqual(self.run_check()['findings']['invalid_manifest'],1)
+    def test_bom_fallback_script(self):
+        self.put('js/app.js',b'\xef\xbb\xbf<!DOCTYPE html><html>error</html>')
+        r=self.run_check(); self.assertEqual(r['status'],'error'); self.assertEqual(r['findings'].get('html_fallback'),1)
+    def test_bom_fallback_weight(self):
+        self.put('model/weights.bin',b'\xef\xbb\xbf \n<html>error</html>')
+        r=self.run_check(); self.assertEqual(r['status'],'error'); self.assertEqual(r['findings'].get('html_fallback'),1)
+    def test_trailing_slash_script(self):
+        self.put('index.html','<script src="/js/app.js/?v=1"></script>')
+        r=self.run_check(); self.assertEqual(r['status'],'error'); self.assertEqual(r['findings'].get('unsafe_path'),1)
+    def test_trailing_slash_weight(self):
+        self.put('model/model.json',json.dumps({'weightsManifest':[{'paths':['weights.bin/'],'weights':[]}]}))
+        r=self.run_check(); self.assertEqual(r['status'],'error'); self.assertEqual(r['findings'].get('unsafe_path'),1)
+    def test_valid_bom_script(self):
+        self.put('js/app.js',b'\xef\xbb\xbfconsole.log(1)')
+        self.assertEqual(self.run_check()['status'],'ok')

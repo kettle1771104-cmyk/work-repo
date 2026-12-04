@@ -37,6 +37,7 @@ def inspect(root, entry, manifests):
             if any(x=='..' for x in p.path.split('/')):
                 findings['unsafe_path']+=1; return None
             path=urlsplit(urljoin(ORIGIN+'/'+source,ref)).path.lstrip('/')
+            if path.endswith('/'): raise ValueError()
             parts=PurePosixPath(path).parts
             if not parts or any(x in ('.','..') or ':' in x for x in parts): raise ValueError()
             return path
@@ -68,7 +69,7 @@ def inspect(root, entry, manifests):
                     digest.update(chunk)
                     if kind in ('html','manifest'): data.extend(chunk)
             if not size: findings['empty']+=1; return None
-            if kind!='html' and re.match(rb'\s*(?:<!doctype\s+html|<html\b)',head.lower()):
+            if kind!='html' and re.match(rb'\s*(?:<!doctype\s+html|<html\b)',head.removeprefix(b'\xef\xbb\xbf').lower()):
                 findings['invalid_manifest' if kind=='manifest' else 'html_fallback']+=1; return None
             records.append({'path':path,'kind':kind,'bytes':size,'sha256':digest.hexdigest()})
             return path,bytes(data)
