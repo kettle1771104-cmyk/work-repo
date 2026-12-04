@@ -16,13 +16,19 @@ MAX_ENTRIES = 50000
 def parsed_url(value):
     if not value or len(value) > 2048 or any(ord(c) <= 32 or ord(c) == 127 or c == '\\' for c in value) or '#' in value:
         raise ValueError('invalid URL')
+    if re.search(r'%(?![0-9a-fA-F]{2})', value):
+        raise ValueError('invalid percent escape')
     p = urlsplit(value)
-    if p.scheme not in ('http', 'https') or not p.hostname or p.username is not None or p.password is not None or not p.path.startswith('/'):
+    path = p.path or '/'
+    if p.scheme not in ('http', 'https') or not p.hostname or p.username is not None or p.password is not None or not path.startswith('/'):
         raise ValueError('invalid URL')
-    decoded = unquote(p.path)
+    port = p.port
+    if port == 0:
+        raise ValueError('invalid port')
+    decoded = unquote(path)
     if '\\' in decoded or any(ord(c) < 32 for c in decoded) or any(x in ('.', '..') for x in decoded.split('/')) or re.search(r'%2f|%5c|%25', p.path, re.I):
         raise ValueError('ambiguous URL path')
-    return (p.scheme, p.hostname.lower(), p.port or (443 if p.scheme == 'https' else 80)), p.path, p.query
+    return (p.scheme, p.hostname.lower(), port if port is not None else (443 if p.scheme == 'https' else 80)), path, p.query
 
 
 def inspect_sitemap(body, sitemap_url, *, format='xml', max_bytes=MAX_BYTES, max_entries=MAX_ENTRIES):
