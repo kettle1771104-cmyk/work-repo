@@ -82,3 +82,18 @@ class GenerationTests(unittest.TestCase):
 
     def test_bounded_receipt(self):
         self.assertLess(len(json.dumps(self.verify())), 512)
+
+    def test_gitlink_change_not_hidden_by_ignore_config(self):
+        git(self.root, 'update-index', '--add', '--cacheinfo', '160000,'+self.base+',vendor')
+        git(self.root, 'commit', '-qm', 'initial gitlink')
+        baseline = git(self.root, 'rev-parse', 'HEAD')
+        git(self.root, 'update-index', '--cacheinfo', '160000,'+self.head+',vendor')
+        git(self.root, 'commit', '-qm', 'updated gitlink')
+        head = git(self.root, 'rev-parse', 'HEAD')
+        git(self.root, 'config', 'diff.ignoreSubmodules', 'all')
+        (self.root/'vendor').mkdir()
+        self.assertEqual(git(self.root, 'status', '--porcelain', '--ignore-submodules=none'), '')
+        result = check(self.root, baseline, head, self.expected, ['out.html'])
+        self.assertIn('unapproved_change', result['reasons'])
+        self.assertEqual(result['status'], 'fail')
+        self.assertEqual(check(self.root, baseline, head, self.expected, ['out.html', 'vendor'])['status'], 'pass')

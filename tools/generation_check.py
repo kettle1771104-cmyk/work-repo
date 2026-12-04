@@ -56,7 +56,7 @@ def check(root, base, head, expected, allowed):
         if exc.returncode != 1:
             raise
         reasons.add('base_not_ancestor')
-    changes = git(root, 'diff', '--no-ext-diff', '--no-renames', '--name-only', '-z', base, head, '--')
+    changes = git(root, 'diff', '--no-ext-diff', '--no-renames', '--ignore-submodules=none', '--name-only', '-z', base, head, '--')
     changed = set(changes.rstrip(b'\0').split(b'\0')) if changes else set()
     if not changed.issubset({p.encode() for p in allowed}):
         reasons.add('unapproved_change')
