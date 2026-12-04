@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 
 LIMIT = 8 * 1024 * 1024
 STAGES = {'complete', 'dns_error', 'tcp_error', 'tls_error', 'http_error',
@@ -165,6 +165,81 @@ def robots_prefix(body, path):
     return 'disallowed_by_saved_rules' if matches and not max(matches)[1] else 'allowed_by_saved_rules'
 
 
+REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+
+
+def chain_text(value):
+    return (isinstance(value, str) and 0 < len(value) <= 2048 and
+            all(33 <= ord(c) <= 126 for c in value) and
+            not any(c in value for c in '\\%#'))
+
+
+def chain_url(value):
+    require(chain_text(value))
+    u = urlsplit(value)
+    require(u.scheme in ('http', 'https') and
+            re.fullmatch(r'[A-Za-z0-9.-]+(?::[0-9]+)?', u.netloc) and
+            u.hostname and not u.username and u.password is None)
+    port = u.port if u.port is not None else (443 if u.scheme == 'https' else 80)
+    require(1 <= port <= 65535)
+    path = u.path or '/'
+    require(path.startswith('/') and not any(p in ('.', '..') for p in path.split('/')))
+    return (u.scheme, u.hostname.lower(), port, path, u.query)
+
+
+def check_redirect_chain(start, final, hops):
+    """Check a saved same-origin chain; never make HTTP requests."""
+    first, last = chain_url(start), chain_url(final)
+    require(isinstance(hops, list))
+    redirects = 0
+
+    def result(status, reason):
+        return {'status': status, 'reason': reason, 'redirects': redirects}
+
+    if first[:3] != last[:3]:
+        return result('fail', 'cross_origin')
+    if len(hops) > 11:
+        return result('fail', 'hop_limit')
+    expected, seen = first, set()
+    for i, hop in enumerate(hops):
+        require(isinstance(hop, dict) and set(hop) == {'url', 'status', 'location'})
+        key = chain_url(hop['url'])
+        status, location = hop['status'], hop['location']
+        require(status is None or (type(status) is int and 100 <= status <= 599))
+        require(location is None or (isinstance(location, str) and len(location) <= 2048))
+        if key[:3] != first[:3]:
+            return result('fail', 'cross_origin')
+        if key in seen:
+            return result('fail', 'redirect_cycle')
+        if key != expected:
+            return result('fail', 'unexpected_hop')
+        seen.add(key)
+        if status is None:
+            return result('incomplete', 'status_unconfirmed')
+        if status not in REDIRECT_STATUSES:
+            if i != len(hops)-1:
+                return result('fail', 'extra_hop')
+            if status != 200:
+                return result('fail', 'terminal_non200')
+            if key != last:
+                return result('fail', 'unexpected_final')
+            return result('pass', 'none')
+        redirects += 1
+        if redirects > 10:
+            return result('fail', 'hop_limit')
+        if not location:
+            return result('incomplete', 'location_unconfirmed')
+        require(chain_text(location))
+        target = urlsplit(location)
+        require(not (target.scheme or location.startswith('//')) or bool(target.netloc))
+        expected = chain_url(urljoin(hop['url'], location))
+        if expected[:3] != first[:3]:
+            return result('fail', 'cross_origin')
+        if expected in seen:
+            return result('fail', 'redirect_cycle')
+    return result('incomplete', 'terminal_unconfirmed')
+
+
 def read(path, limit):
     with path.open('rb') as handle:
         value = handle.read(limit+1)
@@ -190,15 +265,22 @@ def main():
     p.add_argument('actual', type=Path)
     p.add_argument('--body', type=Path)
     p.add_argument('--robots', type=Path, help='confirmed saved same-origin HTTP 200 robots.txt only')
+    p.add_argument('--chain', type=Path, help='saved ordered GET response metadata only')
+    p.add_argument('--start-url', help='independently expected initial URL for --chain')
     args = p.parse_args()
     try:
+        require((args.chain is None) == (args.start_url is None))
         expected = load(args.expected)
         result = check(expected, load(args.actual), read(args.body, LIMIT) if args.body else None)
+        if args.chain is not None:
+            result['redirect_chain'] = check_redirect_chain(args.start_url, expected['url'], load(args.chain))
         u = urlsplit(expected['url'])
         result['robots'] = robots_prefix(read(args.robots, 512000), u.path or '/') if args.robots and not u.query else 'not_checked'
     except (OSError, ValueError, RecursionError):
         result = {'delivery': 'input_error', 'indexing': 'not_checked'}
     print(json.dumps(result, separators=(',', ':')))
+    if result['delivery'] == 'pass' and args.chain is not None and result['redirect_chain']['status'] != 'pass':
+        return 1
     return {'pass': 0, 'fail': 1, 'incomplete': 1, 'input_error': 2}[result['delivery']]
 
 

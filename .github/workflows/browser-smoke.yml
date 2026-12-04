@@ -10,6 +10,24 @@ on:
       - 'tools/public_browser_probe.cjs'
       - 'tools/browser_policy.cjs'
       - 'tests/browser_policy.test.cjs'
+      - 'tools/runtime_asset_fixture.cjs'
+      - 'tests/runtime_asset_fixture.test.cjs'
+      - 'tools/fixture_deadline.cjs'
+      - 'tests/deadline.test.cjs'
+      - 'tests/pr_policy.test.cjs'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/browser-smoke.yml'
+      - 'tools/browser_smoke.cjs'
+      - 'tools/browser_state_fixture.cjs'
+      - 'tools/browser_policy.cjs'
+      - 'tests/browser_policy.test.cjs'
+      - 'tools/runtime_asset_fixture.cjs'
+      - 'tests/runtime_asset_fixture.test.cjs'
+      - 'tools/fixture_deadline.cjs'
+      - 'tests/deadline.test.cjs'
+      - 'tests/pr_policy.test.cjs'
   issues:
     types: [opened]
   workflow_dispatch:
@@ -24,6 +42,12 @@ jobs:
       github.repository == 'kettle1771104-cmyk/work-repo' &&
       ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.user.id == 350548397 &&
+        github.event.sender.id == 350548397 &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.base.repo.full_name == github.repository &&
+        github.event.pull_request.base.ref == 'main') ||
        (github.event_name == 'issues' &&
         github.event.issue.user.id == 350548397 &&
         github.event.sender.id == 350548397 &&
@@ -41,7 +65,7 @@ jobs:
         run: node tools/browser_policy.cjs
       - name: Test request policy
         if: steps.request.outputs.mode != 'none'
-        run: node --test tests/browser_policy.test.cjs
+        run: node --test tests/browser_policy.test.cjs tests/pr_policy.test.cjs tests/runtime_asset_fixture.test.cjs tests/deadline.test.cjs
       - name: Install pinned Playwright
         if: steps.request.outputs.mode != 'none'
         run: |
@@ -61,6 +85,10 @@ jobs:
       - name: Verify Time-Ledger diagnostic profile
         if: steps.request.outputs.mode == 'time-ledger'
         run: node tools/public_browser_probe.cjs time-ledger
+      - name: Verify fixed runtime dependency fixture
+        timeout-minutes: 2
+        if: steps.request.outputs.mode == 'local' || steps.request.outputs.mode == 'regression'
+        run: node tools/runtime_asset_fixture.cjs
       - name: Upload screenshots and result
         if: always() && steps.request.outcome == 'success' && steps.request.outputs.mode != 'none'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
