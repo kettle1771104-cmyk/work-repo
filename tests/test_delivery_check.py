@@ -1,6 +1,6 @@
 import hashlib
 import unittest
-from tools.delivery_check import check, robots_prefix
+from tools.delivery_check import check, robots_prefix, check_redirect_chain
 
 URL = 'https://example.com/page.html'
 HTML = b'<html><head><link rel="canonical" href="https://example.com/page.html"></head><body>OK</body></html>'
@@ -96,3 +96,53 @@ class DeliveryTests(unittest.TestCase):
                 self.assertEqual(result['page_markers'], 'review')
                 self.assertIn('robots_header_review', result['reasons'])
         self.assertEqual(check(expected(), actual(x_robots_tag=['nofollow']), HTML)['page_markers'], 'clear')
+
+
+START = 'https://example.com/old'
+FINAL = 'https://example.com/new'
+
+
+def hop(url, status, location=None):
+    return {'url': url, 'status': status, 'location': location}
+
+
+class RedirectTests(unittest.TestCase):
+    def test_complete_relative_chain(self):
+        r = check_redirect_chain(START, FINAL, [hop(START, 301, '/middle'), hop('https://example.com/middle', 307, 'new'), hop(FINAL, 200)])
+        self.assertEqual(r['status'], 'pass')
+        self.assertEqual(r['redirects'], 2)
+
+    def test_direct_and_default_port(self):
+        self.assertEqual(check_redirect_chain(FINAL, FINAL, [hop('https://EXAMPLE.com:443/new', 200)])['status'], 'pass')
+
+    def test_cycle(self):
+        r = check_redirect_chain(START, FINAL, [hop(START, 302, '/middle'), hop('https://example.com/middle', 302, '/old')])
+        self.assertEqual(r['reason'], 'redirect_cycle')
+
+    def test_cross_origin(self):
+        for location in ('//other.example/new', 'http://example.com/new', 'https://example.com:444/new'):
+            with self.subTest(location=location):
+                self.assertEqual(check_redirect_chain(START, FINAL, [hop(START, 302, location)])['reason'], 'cross_origin')
+
+    def test_missing_hop_or_location(self):
+        for chain in ([], [hop(START, 302)], [hop(START, 302, '/new')], [hop(START, None)]):
+            with self.subTest(chain=chain):
+                self.assertEqual(check_redirect_chain(START, FINAL, chain)['status'], 'incomplete')
+
+    def test_wrong_sequence(self):
+        r = check_redirect_chain(START, FINAL, [hop(START, 302, '/middle'), hop(FINAL, 200)])
+        self.assertEqual(r['reason'], 'unexpected_hop')
+
+    def test_non200_and_wrong_final(self):
+        self.assertEqual(check_redirect_chain(START, FINAL, [hop(START, 302, '/new'), hop(FINAL, 404)])['reason'], 'terminal_non200')
+        self.assertEqual(check_redirect_chain(START, FINAL, [hop(START, 200)])['reason'], 'unexpected_final')
+
+    def test_extra_hop_and_limit(self):
+        self.assertEqual(check_redirect_chain(FINAL, FINAL, [hop(FINAL, 200), hop(FINAL, 200)])['reason'], 'extra_hop')
+        chain = [hop('https://example.com/'+str(i), 302, '/'+str(i+1)) for i in range(11)]
+        self.assertEqual(check_redirect_chain('https://example.com/0', FINAL, chain)['reason'], 'hop_limit')
+
+    def test_invalid_url_or_status(self):
+        for chain in ([hop(START, True)], [hop(START, 302, '/a%2fb')], [hop(START, 302, 'https://user@example.com/new')], [hop(START, 302, 'https:///new')], [hop(START, 302, '///new')]):
+            with self.subTest(chain=chain), self.assertRaises(ValueError):
+                check_redirect_chain(START, FINAL, chain)
