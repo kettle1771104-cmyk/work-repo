@@ -46,13 +46,20 @@ def check(expected, observed):
     require(isinstance(expected, dict) and set(expected) == EXPECTED)
     require(isinstance(observed, dict) and set(observed) == OBSERVED)
     for obj in (expected, observed):
-        require(label(obj['repository']) and label(obj['job_name']))
+        require(label(obj['repository']))
         require(positive(obj['run_id']) and positive(obj['run_attempt']))
         require(sha(obj['head_sha']))
+    require(label(expected['job_name']))
     require(sha(expected['checked_sha']))
     require(observed['checked_sha'] is None or sha(observed['checked_sha']))
-    for key in ('job_id', 'job_run_id', 'job_run_attempt'):
-        require(positive(observed[key]))
+    job_keys = ('job_id', 'job_run_id', 'job_run_attempt', 'job_name', 'job_status', 'job_conclusion')
+    no_job = all(observed[key] is None for key in job_keys)
+    if no_job:
+        require(observed['checked_sha'] is None and observed['steps'] == [])
+    else:
+        require(label(observed['job_name']))
+        for key in ('job_id', 'job_run_id', 'job_run_attempt'):
+            require(positive(observed[key]))
     required = expected['required_steps']
     require(isinstance(required, list) and 1 <= len(required) <= 64)
     require(all(label(x) for x in required) and len(set(required)) == len(required))
@@ -64,20 +71,25 @@ def check(expected, observed):
         require(label(step['name']) and step['name'] not in by_name)
         by_name[step['name']] = state(step['status'], step['conclusion'])
     results = []
-    for key in sorted(IDENTITY):
+    for key in sorted(IDENTITY - ({'job_name'} if no_job else set())):
         if expected[key] != observed[key]:
             results.append(('fail', key + '_mismatch'))
-    for key in ('run_id', 'run_attempt'):
-        if observed['job_' + key] != expected[key]:
-            results.append(('fail', 'job_' + key + '_mismatch'))
+    if no_job:
+        results.append(('incomplete', 'job_unconfirmed'))
+    else:
+        for key in ('run_id', 'run_attempt'):
+            if observed['job_' + key] != expected[key]:
+                results.append(('fail', 'job_' + key + '_mismatch'))
     if observed['checked_sha'] is None:
         results.append(('incomplete', 'checkout_unconfirmed'))
     elif observed['checked_sha'] != expected['checked_sha']:
         results.append(('fail', 'checkout_mismatch'))
-    for prefix in ('run', 'job'):
+    for prefix in (('run',) if no_job else ('run', 'job')):
         s = state(observed[prefix+'_status'], observed[prefix+'_conclusion'])
         if s != 'pass':
             results.append((s, prefix+'_'+s))
+            if observed[prefix+'_conclusion'] == 'action_required':
+                results.append((s, prefix+'_action_required'))
     for i, step in enumerate(required):
         s = by_name.get(step, 'incomplete')
         if s != 'pass':
