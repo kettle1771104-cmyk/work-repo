@@ -80,3 +80,19 @@ class DeliveryTests(unittest.TestCase):
     def test_robots_unsupported_is_unknown(self):
         for body in (b'User-agent: *\nDisallow: /*.pdf$', b'<html>404</html>', b'User-agent: Googlebot-news\nDisallow: /', b'User-agent: *\nDisallow: /%61'):
             self.assertEqual(robots_prefix(body, '/a'), 'unknown')
+
+    def test_duplicate_canonical_without_expected_value(self):
+        for href in (URL, URL+'/other'):
+            with self.subTest(href=href):
+                body = HTML.replace(b'</head>', ('<link rel="canonical" href="'+href+'"></head>').encode())
+                result = check(expected(body, canonical=None), actual(), body)
+                self.assertEqual(result['page_markers'], 'review')
+                self.assertIn('canonical_ambiguous', result['reasons'])
+
+    def test_scoped_or_parameterized_robots_header(self):
+        for value in ('googlebot: nofollow', 'Googlebot-News: nosnippet', 'max-snippet: 20'):
+            with self.subTest(value=value):
+                result = check(expected(), actual(x_robots_tag=[value]), HTML)
+                self.assertEqual(result['page_markers'], 'review')
+                self.assertIn('robots_header_review', result['reasons'])
+        self.assertEqual(check(expected(), actual(x_robots_tag=['nofollow']), HTML)['page_markers'], 'clear')

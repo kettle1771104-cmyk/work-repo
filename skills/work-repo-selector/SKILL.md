@@ -7,7 +7,7 @@ description: Use when development work is blocked by CLI, network, browser or ar
 
 Prefer existing tools and the project's approved environment. If sufficient, stop here. This bundled catalog is a discovery snapshot, not current execution authority. For selection only, use it without contacting GitHub. For an unlisted capability or explicit request for the latest inventory, consult docs/tool-catalog.md if available.
 
-<!-- Catalog SHA-256: 6bbacc9c6f5c46b670e5957e0d81d3ac0647a1893f06699bd63f0e4924ffb5bd -->
+<!-- Catalog SHA-256: 42173751caa89eae427e89d6ebea9a51e0133eb7be9184c3e6e53f6164cd463f -->
 # work-repo tool catalog (pilot)
 Prefer native tools and the project's approved environment. Consult this index only for unresolved development diagnostics or verification. Selection is not authorization to execute.
 
@@ -27,6 +27,8 @@ Prefer native tools and the project's approved environment. Consult this index o
 | claude-cli | Windows Claude Code missing/shadowed CLI, launch/auth preflight; no install automation | Windows; adoption report, guide only | docs/windows-claude-cli.md |
 | repo-index | Entry document byte budgets and explicit task references; not token measurement | Python local; fixture verified | docs/repo-index-layout.md |
 | json-guard | Bounded JSON record extraction and guarded single-string-field candidate; no remote update | Python local; fixture verified | docs/json-guard.md |
+| ci-receipt | Saved run/job/required-step and checked SHA comparison; not provenance proof | Python local; fixture verified | docs/ci-receipt.md |
+| generation-check | Committed generated blob hashes and allowed changed paths; not a generator | Python/Git local; fixture verified | docs/generation-check.md |
 | delivery-check | Saved response/body identity, static SEO markers, simple saved robots prefix rules | Python local; fixture verified | docs/delivery-check.md |
 | cli | CLI compatibility; not arbitrary commands | Ubuntu fixture; FFmpeg absent, partial | docs/cli-smoke.md |
 

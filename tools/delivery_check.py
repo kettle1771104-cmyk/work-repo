@@ -104,12 +104,16 @@ def check(expected, actual, body):
         parser.close()
     except (UnicodeError, ValueError):
         parser.reasons.add('html_unconfirmed')
+    if len(parser.canonicals) > 1:
+        parser.reasons.add('canonical_ambiguous')
     if expected['canonical'] is not None and parser.canonicals != [expected['canonical']]:
         parser.reasons.add('canonical_mismatch_or_missing')
     if actual['x_robots_tag'] is None or actual['link_headers'] is None:
         parser.reasons.add('headers_unconfirmed')
     if any(restricted(v) for v in (actual['x_robots_tag'] or [])):
         parser.reasons.add('indexing_directive_marker')
+    if any(':' in v for v in (actual['x_robots_tag'] or [])):
+        parser.reasons.add('robots_header_review')
     if actual['link_headers']:
         parser.reasons.add('link_header_review')
     result['page_markers'] = 'review' if parser.reasons else 'clear'

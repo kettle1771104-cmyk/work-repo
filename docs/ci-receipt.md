@@ -1,0 +1,27 @@
+# CI receipt comparison (#10, #11)
+
+Read-only offline comparator, Python 3.10+, no network or GitHub writes. Use after reading the intended repository's run, exact attempt's jobs/steps and checkout/test logs. Do not treat an API success response, a successful workflow whose required step was skipped, or a previous head's success as validation. The caller must independently establish the intended repository, reviewed head, exact run/attempt, expected checked-out SHA and required job/steps; never derive all expectations from the same observed receipt.
+
+`python tools/ci_receipt.py expected.json observed.json`
+
+Both inputs are normalized JSON objects (not raw API responses). Synthetic example: expected:
+
+```json
+{"repository":"example/project","run_id":42,"run_attempt":2,"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checked_sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","job_name":"verify","required_steps":["build","test"]}
+```
+
+Observed:
+
+```json
+{"repository":"example/project","run_id":42,"run_attempt":2,"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checked_sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","run_status":"completed","run_conclusion":"success","job_id":99,"job_run_id":42,"job_run_attempt":2,"job_name":"verify","job_status":"completed","job_conclusion":"success","steps":[{"name":"build","status":"completed","conclusion":"success"},{"name":"test","status":"completed","conclusion":"success"}]}
+```
+
+Use the exact named job/step identifiers from trusted workflow definition, not fuzzy matches; unique names required. Obtain job metadata from the intended run attempt, not the latest attempt blindly. Record checkout identity immediately before validation from actual checkout evidence (e.g. git rev-parse HEAD in the validation job). PR head and tested merge SHA can legitimately differ; specify both expected values independently. If checkout evidence is missing, use null, not a guessed SHA. This comparator handles a single required job; independently check every required job. If the job has not yet been created or metadata cannot be obtained, record incomplete outside the comparator rather than fabricate IDs. Unknown statuses or malformed receipts are input errors. A successful step with continue-on-error or misleading script output is not proof that an underlying test passed; review workflow and logs. No API authentication, cryptographic provenance, actual test execution or deployment proof.
+
+Each input <=64 KiB, exact keys, strict UTF-8 JSON, duplicate keys and nonstandard constants rejected. IDs positive integers, full lowercase SHA-1 hex, 1–64 required step names, <=128 observed steps. Results: pass (0), fail/incomplete (1), invalid input (2). A known mismatch or non-success terminal required run/job/step takes priority over missing/pending evidence. Output is status and fixed reason codes (required-step positions zero-based); no source data.
+
+## Handoff
+
+Retain privately the independent expectation, observed run/job/log identity, and the reviewed final head. Re-read the current branch before promoting; if it moved, obtain new evidence. For artifacts, separately record run/attempt/job, artifact ID/name/expiry, independent expected size/hash manifest, download result and actual byte verification using [artifact verifier](artifact-verify.md). Never infer file availability from artifact listing; skipped jobs, incomplete logs, expired or inaccessible artifacts are not success. For research and UI results distinguish source retrieval, content/visual inspection and human usefulness. No remote actions are triggered by this tool.
+
+Local synthetic test-first verification: 12 tests, red against stub (19 assertion failures including subtests), green all 12 on Python 3.13.5. No production CI receipt normalized or independently verified by this tool yet. Full repository regression pending PR CI. No new external workflow.

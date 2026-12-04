@@ -11,3 +11,5 @@ Workflow [work-repo] artifact-smoke (owner-only exact title), main push or dispa
 ## Remaining work
 - Issue #10/#11: reproducible build validation, run/head binding and standard receipt schema remain separate tasks.
 - Issue #12: this covers bounded inspection and hash round-trip; larger archives, connector limits, expiry behavior and static asset dependency checks remain unverified. The 256 MiB compressed/512 MiB declared limits are tool policy, not measured connector capacity. No extraction to disk or execution of members is performed. Keep issues open until remaining scope is addressed.
+
+For byte-identical artifacts transferred through Git rather than ZIP, see [Git handoff](git-handoff.md#byte-identical-artifacts). Verify original, staged, committed and received raw bytes separately.
