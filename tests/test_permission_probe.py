@@ -1,7 +1,11 @@
+import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from tools.permission_probe import prepare, observe, compare, OPERATIONS
+from unittest.mock import patch
+from tools.permission_probe import prepare, observe, compare, OPERATIONS, git, git_config_shape
 
 class PermissionTests(unittest.TestCase):
     def setUp(self):
@@ -80,3 +84,39 @@ class PolicyTests(unittest.TestCase):
             result=observe(self.inside,self.outside,self.fid)
         self.assertEqual(result['operations']['outside_write'],'allowed')
         self.assertIn('outside_write',result['cleanup_failed'])
+
+
+class GitConfigTests(unittest.TestCase):
+    def test_absent_and_empty_count(self):
+        for env in ({}, {'GIT_CONFIG_COUNT':''}, {'GIT_CONFIG_COUNT':'0'}):
+            self.assertEqual(git_config_shape(env)['status'],'inactive')
+    def test_missing_value(self):
+        r=git_config_shape({'GIT_CONFIG_COUNT':'1','GIT_CONFIG_KEY_0':'synthetic.secret'})
+        self.assertEqual(r['status'],'incomplete')
+        self.assertEqual(r['missing_values'],1)
+        self.assertNotIn('synthetic.secret',json.dumps(r))
+    def test_missing_key(self):
+        r=git_config_shape({'GIT_CONFIG_COUNT':'1','GIT_CONFIG_VALUE_0':'fixture-sensitive'})
+        self.assertEqual(r['status'],'incomplete')
+        self.assertEqual(r['missing_keys'],1)
+        self.assertNotIn('fixture-sensitive',json.dumps(r))
+    def test_empty_value_present(self):
+        self.assertEqual(git_config_shape({'GIT_CONFIG_COUNT':'1','GIT_CONFIG_KEY_0':'user.name','GIT_CONFIG_VALUE_0':''})['status'],'pairs_present')
+    def test_invalid_or_excessive_count(self):
+        for count in ('-1','garbage','4097','9'*100):
+            self.assertEqual(git_config_shape({'GIT_CONFIG_COUNT':count})['status'],'unknown_count')
+    def test_orphan_pair(self):
+        self.assertEqual(git_config_shape({'GIT_CONFIG_KEY_0':'user.name'})['status'],'inactive')
+        self.assertTrue(git_config_shape({'GIT_CONFIG_KEY_0':'user.name'})['indexed_variables_present'])
+    def test_real_git_fixture_isolated_from_incomplete_parent(self):
+        env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}
+        env.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='user.name')
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,env,clear=True):
+            before=dict(os.environ)
+            raw=subprocess.run(['git','-C',d,'init','--quiet','--template='],capture_output=True)
+            self.assertNotEqual(raw.returncode,0)
+            self.assertIn(b'GIT_CONFIG_VALUE_0',raw.stderr)
+            git(Path(d),'init','--quiet','--template=')
+            git(Path(d),'status','--porcelain')
+            self.assertTrue((Path(d)/'.git').is_dir())
+            self.assertEqual(dict(os.environ),before)

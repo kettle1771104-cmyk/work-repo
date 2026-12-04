@@ -17,6 +17,25 @@ def fixture(parent, fid, side):
     if not re.fullmatch('[0-9a-f]{32}',fid): raise ValueError('invalid fixture id')
     return Path(parent)/f'work-repo-probe-{fid}-{side}'
 
+def git_config_shape(env):
+    count = env.get('GIT_CONFIG_COUNT')
+    result = {'status':'inactive', 'count_present':'GIT_CONFIG_COUNT' in env,
+              'indexed_variables_present':any(re.fullmatch(r'GIT_CONFIG_(?:KEY|VALUE)_[0-9]+', k) for k in env),
+              'missing_keys':0, 'missing_values':0}
+    if count in (None, '', '0'):
+        return result
+    # Bound diagnostic work; never emit the raw count or configuration values.
+    if not re.fullmatch(r'[0-9]{1,4}', count) or int(count)>4096:
+        result.update(status='unknown_count', missing_keys=None, missing_values=None)
+        return result
+    n = int(count)
+    if n == 0:
+        return result
+    result['missing_keys'] = sum(f'GIT_CONFIG_KEY_{i}' not in env for i in range(n))
+    result['missing_values'] = sum(f'GIT_CONFIG_VALUE_{i}' not in env for i in range(n))
+    result['status'] = 'incomplete' if result['missing_keys'] or result['missing_values'] else 'pairs_present'
+    return result
+
 def git(path,*args):
     env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}
     env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,GIT_OPTIONAL_LOCKS='0')
@@ -33,7 +52,7 @@ def prepare(inside,outside):
     return fid
 
 def observe(inside,outside,fid):
-    result={'schema_version':1,'fixture_id':fid,'platform':platform.system(),'python_version':platform.python_version(),'operations':{},'cleanup_failed':[],'write_incomplete':[]}
+    result={'schema_version':1,'fixture_id':fid,'platform':platform.system(),'python_version':platform.python_version(),'operations':{},'cleanup_failed':[],'write_incomplete':[],'inherited_git_config':git_config_shape(os.environ)}
     ops=result['operations']
     def record(name,fn):
         try: fn(); ops[name]='allowed'
@@ -83,16 +102,18 @@ def compare(baseline,actual,*,profile='workspace-write'):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='mode',required=True)
+    sub.add_parser('git-config',help='Inspect inherited indexed Git config shape without executing Git')
     for mode in ('prepare','observe'):
         q=sub.add_parser(mode); q.add_argument('--inside',required=True,type=Path); q.add_argument('--outside',required=True,type=Path)
         if mode=='observe': q.add_argument('--id',required=True)
     q=sub.add_parser('compare'); q.add_argument('baseline',type=Path); q.add_argument('actual',type=Path); q.add_argument('--profile',choices=PROFILES,default='workspace-write')
     a=p.parse_args()
     try:
-        if a.mode=='prepare': r={'fixture_id':prepare(a.inside,a.outside)}
+        if a.mode=='git-config': r={'schema_version':1,**git_config_shape(os.environ)}
+        elif a.mode=='prepare': r={'fixture_id':prepare(a.inside,a.outside)}
         elif a.mode=='observe': r=observe(a.inside,a.outside,a.id)
         else: r=compare(json.loads(a.baseline.read_text(encoding='utf-8')),json.loads(a.actual.read_text(encoding='utf-8')),profile=a.profile)
     except (OSError,ValueError,TypeError,AttributeError,subprocess.SubprocessError): print(json.dumps({'status':'input_error'})); return 2
-    print(json.dumps(r,sort_keys=True)); return 1 if r.get('status') in ('fail','incomplete') else 0
+    print(json.dumps(r,sort_keys=True)); return 1 if r.get('status') in ('fail','incomplete','unknown_count') else 0
 
 if __name__=='__main__': raise SystemExit(main())

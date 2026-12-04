@@ -10,3 +10,7 @@ Tests:
 - Records Python, Node, Git, curl, jq, FFmpeg and ffprobe versions and individual check outcomes. Missing tools or failed checks produce nonzero exit and retained result if generated.
 
 Run locally on a suitable POSIX environment using python3 tools/cli_smoke.py. Owner Issue [work-repo] cli-smoke or relevant main push, with exact case validation before executing fixtures. No third-party content or project audio is transferred. No separate TDD cycle or independent review for this spike. Remote run [47220465540](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47220465540) failed overall: Python/Node/jq, Git and curl checks passed; FFmpeg and ffprobe absent (FileNotFoundError). Artifact 15782275646 uploaded. No dependency installation attempted. Audio compatibility remains open.
+
+### Inherited Git configuration errors
+
+If the Git fixture fails with a missing indexed configuration key/value, use the [read-only Git configuration preflight](permission-probe.md#inherited-indexed-git-configuration-2026-12-04-13) in the same approved launch context and the control. This smoke test still uses the inherited environment; it does not automatically sanitize or retry a failed command. Treat configuration failure separately from denied access. Do not change ordinary Git settings or remove policy-provided configuration.
