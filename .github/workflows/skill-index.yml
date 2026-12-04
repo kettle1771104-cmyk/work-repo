@@ -28,6 +28,8 @@ on:
       - 'tests/test_json_guard.py'
       - 'tools/ci_receipt.py'
       - 'tests/test_ci_receipt.py'
+      - 'tools/generation_check.py'
+      - 'tests/test_generation_check.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
@@ -57,6 +59,8 @@ on:
       - 'tests/test_json_guard.py'
       - 'tools/ci_receipt.py'
       - 'tests/test_ci_receipt.py'
+      - 'tools/generation_check.py'
+      - 'tests/test_generation_check.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read
