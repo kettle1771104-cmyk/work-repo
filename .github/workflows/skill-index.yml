@@ -30,6 +30,8 @@ on:
       - 'tests/test_ci_receipt.py'
       - 'tools/generation_check.py'
       - 'tests/test_generation_check.py'
+      - 'tools/delivery_check.py'
+      - 'tests/test_delivery_check.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
@@ -61,6 +63,8 @@ on:
       - 'tests/test_ci_receipt.py'
       - 'tools/generation_check.py'
       - 'tests/test_generation_check.py'
+      - 'tools/delivery_check.py'
+      - 'tests/test_delivery_check.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read
