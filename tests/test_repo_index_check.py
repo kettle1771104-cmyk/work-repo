@@ -69,3 +69,9 @@ class IndexTests(unittest.TestCase):
         self.index['entrypoints']['AGENTS.md'] = True
         with self.assertRaises(ValueError):
             check(self.root, self.index)
+
+    def test_git_case_alias_and_ambiguous_suffix(self):
+        for name in ('.GIT/config','.Git/config','.git./config','.git /config','guide.md.','guide.md '):
+            with self.subTest(name=name):
+                self.index['tasks']['edit'][0]={'path':name}
+                self.assertIn('unsafe_path',self.codes())
