@@ -76,3 +76,38 @@ class ReceiptTests(unittest.TestCase):
 
     def test_output_does_not_echo_identity(self):
         self.assertEqual(check(EXPECTED, self.actual), {'status': 'pass', 'reasons': []})
+
+    def no_job(self, status, conclusion):
+        self.actual.update(run_status=status, run_conclusion=conclusion,
+                           job_id=None, job_run_id=None, job_run_attempt=None,
+                           job_name=None, job_status=None, job_conclusion=None,
+                           checked_sha=None, steps=[])
+
+    def test_approval_required_without_jobs(self):
+        self.no_job('completed', 'action_required')
+        r = check(EXPECTED, self.actual)
+        self.assertEqual(r['status'], 'fail')
+        self.assertIn('run_action_required', r['reasons'])
+        self.assertIn('job_unconfirmed', r['reasons'])
+
+    def test_no_job_pending_or_success_is_incomplete(self):
+        for status, conclusion in [('queued', None), ('completed', 'success')]:
+            with self.subTest(status=status):
+                self.no_job(status, conclusion)
+                r = check(EXPECTED, self.actual)
+                self.assertEqual(r['status'], 'incomplete')
+                self.assertIn('job_unconfirmed', r['reasons'])
+
+    def test_no_job_wrong_run_still_fails(self):
+        self.no_job('queued', None)
+        self.actual['head_sha'] = 'c'*40
+        self.assertEqual(self.status(), 'fail')
+
+    def test_partial_job_identity_rejected(self):
+        self.no_job('completed', 'action_required')
+        for key, value in [('job_id', 99), ('job_name', 'verify'), ('checked_sha', 'b'*40),
+                           ('steps', OBSERVED['steps'])]:
+            with self.subTest(key=key):
+                candidate = dict(self.actual, **{key: value})
+                with self.assertRaises(ValueError):
+                    check(EXPECTED, candidate)

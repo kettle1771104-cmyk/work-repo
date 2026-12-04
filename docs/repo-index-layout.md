@@ -69,3 +69,7 @@ At main `42cc535`, the GitHub connector returned README.md (7704 UTF-8 bytes), A
 
 ## Cross-platform path regression (#50)
 Reject case-insensitive .git components and any path component ending in a dot or ASCII space before filesystem access, on every OS. This conservative portable subset avoids Windows path aliases, not a general security boundary.
+
+## Reported adoption outside work-repo (2026-12-05 JST)
+
+An anonymized [#33 field report](https://github.com/kettle1771104-cmyk/work-repo/issues/33) records a 6000-byte roadmap budget catching a growth to 6103 UTF-8 bytes; consolidating completed work into a brief line plus index references reduced it to 4370 bytes (28.4% relative to 6103). Active priorities, history in Git and the existing budget were reportedly retained. This is evidence of a practical guardrail, not an independently reproduced measurement of task quality, model tokens or session cost. Prefer compacting obsolete narrative over relaxing the budget without reason.
