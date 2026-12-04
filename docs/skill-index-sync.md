@@ -21,3 +21,6 @@ Batched sitemap and static asset capabilities into eight entries, 2736 bytes. Ca
 
 ## v0.1.3 (2026-12-04 JST)
 Batched permission and Windows task-status capabilities: ten entries, 3100 bytes. Catalog SHA-256 545008f879c80e3e3c530ce4b1f3352623f45288f668549a925d32282c544a72. CI run 47229892770 passed 50/50 and index consistency; Windows run 47229893218 passed 19/19 fixture assertions. Private selector release saved and read back: SKILL.md exactly matched repository, version/default prompt preserved, USER/PRIVATE unchanged. Existing session skill loader still returned older content. Fresh-chat behavior and owner's task query remain unverified. Private metadata and archive not committed.
+
+## v0.1.4 (2026-12-04 JST)
+Batched the merged resume-fixture, input-check and direct TCP receipt comparison changes: 12 catalog entries, 3437 bytes. Catalog SHA-256 d7aea19b5f4ee90e6ab6b511d5cd07973272266d79d5d16f1e911f29965c6008. Main integration commit 36e4708af2a9e28048f73e63d3c16d92f0a4c6f2, CI run 47236699884 passed 103/103 tests and index consistency. Private release saved and read back; bundled Skill matched the committed generated content, both manifest versions and default prompt verified, USER/PRIVATE unchanged. No independent fresh-chat behavior or token-cost test in this release. No private manifests/archive committed.
