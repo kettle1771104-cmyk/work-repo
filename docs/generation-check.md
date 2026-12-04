@@ -19,3 +19,5 @@ Local test-first fixture: deterministic 1 MiB HTML generated twice, 9 tests (8 a
 
 ## Review regression (#42)
 A clean synthetic repository with two different committed gitlink IDs and diff.ignoreSubmodules=all reproduced the false pass. Added --ignore-submodules=none to the commit diff as well as status. Regression test failed before the fix and all 10 generation tests passed after it (Git 2.47.3, Python 3.13.5); explicitly allowing the gitlink path passes the positive control. Full PR regression to be checked on the updated head.
+
+For Bash pipelines and hosting build readiness, see [CI receipt](ci-receipt.md#pipeline-failure-and-delivery-handoff-10). GitHub's current event rules also include dispatch exceptions and approval-required pull_request runs for certain GITHUB_TOKEN-triggered PR events; verify actual event/run evidence, not assumed triggers. Reference: https://docs.github.com/en/actions/concepts/security/github_token .

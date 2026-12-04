@@ -24,3 +24,7 @@ Verify that a standard GitHub-hosted runner can install Playwright, render a rep
 
 ## AI tooling
 Context7: queried official Playwright API/CI and OS requirements. Superpowers: read brainstorming, writing-plans, TDD, verification-before-completion and systematic-debugging guidance; used evidence-based failure diagnosis. This bounded spike did not implement a full TDD/red-green workflow or independent review. AGENTS.md records optional use of both tools; neither is a runtime dependency.
+
+## Offline state synchronization fixture (#10, #11, #35)
+
+The fixed browser state fixture (`node tools/browser_state_fixture.cjs`) runs only in existing local/regression modes. It uses inline synthetic HTML with all requests blocked; no arbitrary URL/input. Both PC/mobile state transitions and a deliberately stale recommendation panel are checked against explicit expected IDs. See [UX evidence](ux-review.md). Screenshot output is under browser-output/state/; generated images do not themselves establish visual review. Local Chromium smoke and three image inspections completed; existing pinned Playwright runner executes this new step on a later eligible main push/local owner request. Live dependency acquisition is not tested here.
