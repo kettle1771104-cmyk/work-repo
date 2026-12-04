@@ -20,6 +20,8 @@ on:
       - 'tests/test_network_probe.py'
       - 'tools/resume_fixture.py'
       - 'tests/test_resume_fixture.py'
+      - 'tools/input_check.py'
+      - 'tests/test_input_check.py'
       - '.github/workflows/skill-index.yml'
   pull_request:
     branches: [main]
@@ -41,6 +43,8 @@ on:
       - 'tests/test_network_probe.py'
       - 'tools/resume_fixture.py'
       - 'tests/test_resume_fixture.py'
+      - 'tools/input_check.py'
+      - 'tests/test_input_check.py'
       - '.github/workflows/skill-index.yml'
 permissions:
   contents: read
