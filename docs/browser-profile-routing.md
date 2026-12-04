@@ -15,3 +15,7 @@ Purpose: split local regression and explicit fixed public profile runs. Keep the
 - [Push regression run 47217463036](https://github.com/kettle1771104-cmyk/work-repo/actions/runs/47217463036): completed successfully; all five policy tests, Playwright installation, local fixture and example profile passed; Time-Ledger skipped; artifact upload succeeded.
 
 No new dependency, no new branch, no extra public targets.
+
+## Own-repository PR fixture verification (#12)
+
+To verify a new local-only browser fixture before merging, allow the existing workflow's pull_request event for relevant fixture/policy files targeting main, only when both the PR author and event sender are the authenticated owner and both head/base repositories are exactly work-repo. A second strict event-file check verifies action, numeric IDs, PR number and matching merge ref; mode is local only. No pull_request_target, forks, write token, secrets, public profiles, arbitrary URL or Issue body input. This adds an explicitly bounded own-repository development CI trigger, not another-project runner. Existing main/owner Issue rules are unchanged. Local policy red-green: owner PR test failed before adding the route; both new policy tests passed afterward including non-owner/fork/wrong-ref rejection. GitHub-hosted execution pending.
