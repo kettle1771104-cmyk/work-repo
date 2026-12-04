@@ -51,3 +51,13 @@ Synthetic local Git test (isolated bare remote): an explicit stale-head lease re
 - https://docs.github.com/en/rest/git/blobs
 - https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches
 - https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/deleting-and-restoring-branches-in-a-pull-request
+
+## Large generated text: choose a transfer route before retrying (#10, #12)
+
+Anonymized observations: read-only retrieval of multi-MB UTF-8 text succeeded, while complete replacement and a roughly 5.4 MB Git blob creation failed with an HTTP/2 body-reading error; smaller tree/commit/ref operations succeeded. This establishes a route-specific asymmetry, not a known size threshold or a server-wide outage. A Git blob API's nominal supported size is not a connector transport guarantee.
+
+- After any uncertain write, read back the exact branch/head and affected path before retrying. If already committed, verify bytes and proceed; if state is unknown or moved, stop. Avoid repeated identical large writes.
+- If output is reproducibly generated, transfer only the reviewed source change or compact guarded patch through the approved route, and regenerate in the **target project's** authorized checkout or existing isolated CI. Keep write access limited to the intended candidate branch; verify old source/head, expected changed paths, independent generated hashes, tests, and exact final commit before promotion. See [generation verification](generation-check.md) and [CI receipt](ci-receipt.md). Do not use a public work-repo workflow as a proxy, or enable credentials/permissions to make a failed transfer work.
+- If raw bytes are the authority and cannot be regenerated, use a permitted binary-safe transfer route and the independent original manifest. The ability to download an Artifact or read text does not prove ability to write a Git blob. A listing, successful API response, or archive hash alone is not per-file byte verification.
+
+The regeneration workflow is a procedure, not a universally tested transfer service; exact connector limits and target-specific final-head results remain unverified. Prefer this route choice to repeated large synthetic writes unless a concrete future use requires a threshold measurement.
