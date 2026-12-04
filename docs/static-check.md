@@ -11,3 +11,6 @@ Check lexical HTML id uniqueness; same-document simple fragment links and label 
 Exit 0 pass, 1 fail/review, 2 invalid input; bounded finding codes/counts only, no field values. Use generation-check for expected committed bytes and delivery-check for saved live response identity. Existing richer project schema validators take precedence.
 
 Local tests: 9 tests, 9 expected assertion failures across subtests against empty-result stub, then 9/9 passed. Includes duplicate IDs, missing target, version mismatch, invalid record/JSON, ambiguous contexts and bounded receipt. CI to be checked; no live DOM or real-site data tested.
+
+## Literal text regression (#49)
+Title/textarea and raw-text contents are not counted as markup. Plaintext or ambiguous self-closing text elements require review or failure, not pass. Ordinary title and textarea text remain supported. No full DOM parsing is claimed.

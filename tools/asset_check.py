@@ -14,14 +14,32 @@ MAX_FILE=256*1024*1024
 MAX_REFS=512
 
 class References(HTMLParser):
+    CDATA_CONTENT_ELEMENTS = HTMLParser.CDATA_CONTENT_ELEMENTS + ('textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes')
     def __init__(self):
-        super().__init__(); self.refs=[]; self.base=False
+        super().__init__(); self.refs=[]; self.base=False; self.ambiguous=False; self.opaque=False
     def handle_starttag(self,tag,attrs):
+        if self.opaque: return
+        if tag=='plaintext': self.opaque=True; return
         a=dict(attrs)
+        if tag in ('script','link','base') and len(a)!=len(attrs):
+            self.ambiguous=True; return
         if tag=='base' and 'href' in a: self.base=True
         if tag=='script' and 'src' in a: self.refs.append((a['src'],'script'))
         if tag=='link' and set((a.get('rel') or '').lower().split()) & {'stylesheet','modulepreload','preload'} and 'href' in a:
             self.refs.append((a['href'],'asset'))
+
+    def handle_startendtag(self,tag,attrs):
+        if tag in self.CDATA_CONTENT_ELEMENTS or tag=='plaintext':
+            self.opaque=True; return
+        super().handle_startendtag(tag,attrs)
+
+
+def unique_pairs(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result: raise ValueError('duplicate JSON key')
+        result[key]=value
+    return result
 
 
 def inspect(root, entry, manifests):
@@ -79,6 +97,8 @@ def inspect(root, entry, manifests):
     if page:
         try:
             parser=References(); parser.feed(page[1].decode('utf-8-sig')); parser.close()
+            if parser.ambiguous: findings['ambiguous_attributes']+=1
+            if parser.opaque: findings['unsupported_context']+=1
             if parser.base: findings['unsupported_base']+=1
             else:
                 for ref,kind in parser.refs[:MAX_REFS]: read(ref,page[0],kind)
@@ -88,7 +108,7 @@ def inspect(root, entry, manifests):
         item=read('/'+ref,'','manifest')
         if not item: continue
         try:
-            groups=json.loads(item[1].decode('utf-8-sig'))['weightsManifest']
+            groups=json.loads(item[1].decode('utf-8-sig'),object_pairs_hook=unique_pairs)['weightsManifest']
             if not isinstance(groups,list) or not groups: raise ValueError()
             for group in groups:
                 paths=group['paths']
@@ -97,7 +117,7 @@ def inspect(root, entry, manifests):
                 if len(paths)>MAX_REFS: findings['reference_limit']+=1
         except (UnicodeError,ValueError,TypeError,KeyError,RecursionError): findings['invalid_manifest']+=1
     if len(manifests)>MAX_REFS: findings['reference_limit']+=1
-    hard=set(findings)-{'external','unsupported_base'}
+    hard=set(findings)-{'external','unsupported_base','unsupported_context'}
     return {'schema_version':1,'status':'error' if hard else 'review' if findings else 'ok','checked':len(records),'findings':dict(sorted(findings.items())),'files':records,'runtime':'not_checked','http':'not_checked'}
 
 
