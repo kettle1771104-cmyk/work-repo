@@ -1,0 +1,120 @@
+{
+  "entrypoints": {
+    "AGENTS.md": 4096,
+    "docs/task-index.json": 4096
+  },
+  "tasks": {
+    "network": [
+      {
+        "path": "docs/network-probe.md"
+      },
+      {
+        "path": "tools/network_probe.py",
+        "symbol": "probe"
+      },
+      {
+        "path": "tests/test_network_probe.py"
+      }
+    ],
+    "artifact": [
+      {
+        "path": "docs/artifact-verify.md"
+      },
+      {
+        "path": "docs/git-handoff.md"
+      },
+      {
+        "path": "tools/artifact_verify.py"
+      }
+    ],
+    "ci": [
+      {
+        "path": "docs/ci-receipt.md",
+        "heading": "## Handoff"
+      },
+      {
+        "path": "docs/generation-check.md",
+        "heading": "## CI pattern (adopt in the target project)"
+      },
+      {
+        "path": "tools/ci_receipt.py",
+        "symbol": "check"
+      },
+      {
+        "path": "tests/test_ci_receipt.py"
+      },
+      {
+        "path": "tools/generation_check.py",
+        "symbol": "check"
+      },
+      {
+        "path": "tests/test_generation_check.py"
+      }
+    ],
+    "static-delivery": [
+      {
+        "path": "docs/static-check.md"
+      },
+      {
+        "path": "docs/delivery-check.md"
+      },
+      {
+        "path": "docs/asset-check.md"
+      },
+      {
+        "path": "tools/static_check.py",
+        "symbol": "check"
+      },
+      {
+        "path": "tests/test_static_check.py"
+      }
+    ],
+    "ux-evidence": [
+      {
+        "path": "docs/ux-review.md",
+        "heading": "## 実画面レビュー（公開前ゲート）"
+      },
+      {
+        "path": "docs/browser-smoke.md"
+      },
+      {
+        "path": "docs/evidence-check.md"
+      },
+      {
+        "path": "tools/browser_state_fixture.cjs"
+      },
+      {
+        "path": "tests/test_evidence_check.py"
+      }
+    ],
+    "selector": [
+      {
+        "path": "docs/skill-index-sync.md",
+        "heading": "## Maintenance"
+      },
+      {
+        "path": "docs/tool-catalog.md"
+      },
+      {
+        "path": "tools/sync_skill_index.py",
+        "symbol": "render"
+      },
+      {
+        "path": "tests/test_skill_index.py"
+      }
+    ],
+    "index": [
+      {
+        "path": "docs/repo-index-layout.md",
+        "heading": "## Read-only validation"
+      },
+      {
+        "path": "tools/repo_index_check.py",
+        "symbol": "check"
+      },
+      {
+        "path": "tests/test_repo_index_check.py"
+      }
+    ]
+  }
+}

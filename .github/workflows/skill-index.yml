@@ -3,6 +3,22 @@ on:
   push:
     branches: [main]
     paths:
+      - 'AGENTS.md'
+      - 'docs/task-index.json'
+      - 'docs/network-probe.md'
+      - 'docs/artifact-verify.md'
+      - 'docs/git-handoff.md'
+      - 'docs/ci-receipt.md'
+      - 'docs/generation-check.md'
+      - 'docs/static-check.md'
+      - 'docs/delivery-check.md'
+      - 'docs/asset-check.md'
+      - 'docs/ux-review.md'
+      - 'docs/browser-smoke.md'
+      - 'docs/evidence-check.md'
+      - 'docs/skill-index-sync.md'
+      - 'docs/repo-index-layout.md'
+      - 'tools/browser_state_fixture.cjs'
       - 'docs/tool-catalog.md'
       - 'docs/discovery-pilot/skill-template.md'
       - 'skills/work-repo-selector/SKILL.md'
@@ -41,6 +57,22 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'AGENTS.md'
+      - 'docs/task-index.json'
+      - 'docs/network-probe.md'
+      - 'docs/artifact-verify.md'
+      - 'docs/git-handoff.md'
+      - 'docs/ci-receipt.md'
+      - 'docs/generation-check.md'
+      - 'docs/static-check.md'
+      - 'docs/delivery-check.md'
+      - 'docs/asset-check.md'
+      - 'docs/ux-review.md'
+      - 'docs/browser-smoke.md'
+      - 'docs/evidence-check.md'
+      - 'docs/skill-index-sync.md'
+      - 'docs/repo-index-layout.md'
+      - 'tools/browser_state_fixture.cjs'
       - 'docs/tool-catalog.md'
       - 'docs/discovery-pilot/skill-template.md'
       - 'skills/work-repo-selector/SKILL.md'
@@ -90,4 +122,5 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/sync_skill_index.py --check
+      - run: python3 tools/repo_index_check.py . --index docs/task-index.json
       - run: python3 -m unittest discover -s tests -p 'test_*.py' -v

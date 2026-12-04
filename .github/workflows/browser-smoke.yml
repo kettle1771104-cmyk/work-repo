@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/browser-smoke.yml'
       - 'tools/browser_smoke.cjs'
+      - 'tools/browser_state_fixture.cjs'
       - 'tools/public_browser_probe.cjs'
       - 'tools/browser_policy.cjs'
       - 'tests/browser_policy.test.cjs'
@@ -51,6 +52,9 @@ jobs:
       - name: Verify fixed local browser fixture
         if: steps.request.outputs.mode == 'local' || steps.request.outputs.mode == 'regression'
         run: node tools/browser_smoke.cjs
+      - name: Verify fixed offline state fixture
+        if: steps.request.outputs.mode == 'local' || steps.request.outputs.mode == 'regression'
+        run: node tools/browser_state_fixture.cjs
       - name: Verify example diagnostic profile
         if: steps.request.outputs.mode == 'example' || steps.request.outputs.mode == 'regression'
         run: node tools/public_browser_probe.cjs example

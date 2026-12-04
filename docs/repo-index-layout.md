@@ -58,3 +58,7 @@ Exit 0 ok, 1 invalid reference/budget/content, 2 input error. JSON reports entry
 Test a small adoption in an existing project: compare actual document bytes fetched, calls, task success and human intervention before/after; use measured tokens only where supported. If an index points to wrong canonical content, fix it even if the checker passes. No mandatory rewrite of established project structure. For bounded field/ID extraction, prefer existing jq or connector structured retrieval where sufficient; see [JSON guard](json-guard.md) for the limited local fallback.
 
 Verification: local Linux Python 3.13.5, all 11 tests failed against a stub and passed after implementation, including actual UTF-8 budget, missing reference/selector, duplicate JSON keys, traversal/symlink and size limit. No real project migration or token measurements. PR regression and generated catalog consistency pending.
+
+## Adoption pilot in work-repo (#33)
+
+The actual [task index](task-index.json) provides seven topic routes with explicit path/heading/symbol references (27 references). AGENTS.md links to it without requiring every task to read it. Initial entry budgets 4096 bytes each; actual UTF-8 bytes at authoring: AGENTS 2667, task index 2405. Existing read-only CI checks the index against the actual repository checkout on index/referenced paths and tool changes. This is a real repository structural pilot, not an independent before/after session trial or measured token saving. Do not require all client environments to load it automatically. Initial CI pending on this change.
