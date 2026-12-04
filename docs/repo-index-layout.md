@@ -55,6 +55,6 @@ Exit 0 ok, 1 invalid reference/budget/content, 2 input error. JSON reports entry
 
 ## Evaluation and next steps
 
-Test a small adoption in an existing project: compare actual document bytes fetched, calls, task success and human intervention before/after; use measured tokens only where supported. If an index points to wrong canonical content, fix it even if the checker passes. No mandatory rewrite of established project structure. Large JSON field/ID/count extraction with bounded output is separate follow-up (#33); prefer existing jq or connector structured retrieval where sufficient.
+Test a small adoption in an existing project: compare actual document bytes fetched, calls, task success and human intervention before/after; use measured tokens only where supported. If an index points to wrong canonical content, fix it even if the checker passes. No mandatory rewrite of established project structure. For bounded field/ID extraction, prefer existing jq or connector structured retrieval where sufficient; see [JSON guard](json-guard.md) for the limited local fallback.
 
 Verification: local Linux Python 3.13.5, all 11 tests failed against a stub and passed after implementation, including actual UTF-8 budget, missing reference/selector, duplicate JSON keys, traversal/symlink and size limit. No real project migration or token measurements. PR regression and generated catalog consistency pending.
