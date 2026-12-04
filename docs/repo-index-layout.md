@@ -1,0 +1,60 @@
+# Index-first AI repository layout (#33)
+
+This is a small opt-in pattern, not a universal mandatory scaffold. #14 is the external capability discovery layer; this guide is for navigation inside an individual repository. Preserve project instructions, security and data boundaries. No new always-loaded framework.
+
+## Recommended structure and reading order
+
+| Path | Purpose / initial budget (suggestion) |
+|---|---|
+| AGENTS.md | Required policy, permission boundaries, reading order, short commands; 4 KiB |
+| CLAUDE.md | Reference the same policy, avoid duplicating it; 1 KiB |
+| ROADMAP.md | Current phase, next priorities and exit conditions; 8 KiB |
+| docs/task-index.json | Task → source of truth / targeted selectors / tests; 8 KiB |
+| docs/topics/ | Current topic-specific specifications and rationale, loaded only as needed |
+| src/, tests/ | Canonical implementation and targeted tests |
+| dist/, history/ | Generated output and history; do not read wholesale |
+
+Budgets are starting points, configurable by the project; do not remove necessary constraints to fit a number. README remains the human-facing introduction. Keep obsolete decisions in Git/PR/Issue or explicitly marked history, not competing active instructions. Client-specific support for AGENTS.md/CLAUDE.md references and automatic instruction loading must be checked in the actual client; a reference does not guarantee automatic loading.
+
+At session start read required instructions, then the current roadmap when planning, then only the matching task index entry and referenced sections/symbols/tests. Prefer search or structured extraction over reading whole generated outputs. Use the work-repo-selector only for unresolved environment constraints, not on every task. Maintain the index alongside changes to sources and tests; do not use fixed line numbers.
+
+## Minimal index example
+
+For a synthetic Python repository, place an explicit index at docs/task-index.json (adapt paths and budgets to the actual repository):
+
+```json
+{
+  "entrypoints": {
+    "AGENTS.md": 4096,
+    "CLAUDE.md": 1024,
+    "ROADMAP.md": 8192,
+    "docs/task-index.json": 8192
+  },
+  "tasks": {
+    "edit-parser": [
+      {"path": "docs/topics/parser.md", "heading": "## Input contract"},
+      {"path": "src/parser.py", "symbol": "parse_record"},
+      {"path": "data/schema.json", "key": "fields"},
+      {"path": "tests/test_parser.py"}
+    ]
+  }
+}
+```
+
+Each reference has a path and at most one selector. Path-only verifies a regular file exists; it does not read the contents. A heading checks an exact ATX heading line (not full Markdown parsing; a matching line inside a code block can satisfy it). A symbol checks a top-level Python function, async function or class by AST without importing it. A key checks a top-level JSON object key; this is not schema validation or data extraction. Use a short schema/index for large data, not a reference requiring full parsing of huge JSON.
+
+## Read-only validation
+
+Python 3.10+ standard library. In the authorized project environment, with a trusted stable checkout:
+
+`python tools/repo_index_check.py . --index docs/task-index.json`
+
+Copy or pin the reviewed tool into the target repository; do not run the target repository's CI in work-repo. Use this command in the target repository's existing read-only CI when entrypoints/index/referenced source changes. No arbitrary code execution, imports of referenced code, network, file writes or installation. Explicit references only, no repository-wide scan. Limits: 16 entrypoints, 64 tasks, 128 references, 1 MiB per file read (including index); no aggregate byte limit beyond these per-file/count limits. UTF-8 strict; bytes count the actual checkout including line endings (choose budget accordingly or pin LF in the project). Relative slash-separated paths only, no symlinks or traversal outside the root; not a hostile-filesystem security boundary. JSON duplicate keys rejected; standard-library JSON parsing is not a complete schema/strict JSON validator.
+
+Exit 0 ok, 1 invalid reference/budget/content, 2 input error. JSON reports entrypoint total bytes, number of references, error locations by zero-based index in insertion order and error codes; no referenced file contents. Entry bytes are only successfully read entrypoints, not total input/output context. No token savings claim. Missing/invalid metadata stops validation, not automatic repair.
+
+## Evaluation and next steps
+
+Test a small adoption in an existing project: compare actual document bytes fetched, calls, task success and human intervention before/after; use measured tokens only where supported. If an index points to wrong canonical content, fix it even if the checker passes. No mandatory rewrite of established project structure. Large JSON field/ID/count extraction with bounded output is separate follow-up (#33); prefer existing jq or connector structured retrieval where sufficient.
+
+Verification: local Linux Python 3.13.5, all 11 tests failed against a stub and passed after implementation, including actual UTF-8 budget, missing reference/selector, duplicate JSON keys, traversal/symlink and size limit. No real project migration or token measurements. PR regression and generated catalog consistency pending.
