@@ -1,4 +1,8 @@
 import sqlite3
+import json
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
 import tempfile
 import unittest
 from pathlib import Path
@@ -95,3 +99,32 @@ class ResumeTests(unittest.TestCase):
             with self.subTest(start=start,due=due), self.assertRaises(ValueError):
                 self.run_job(window_start_utc=start,due_utc=due)
         self.assertFalse(self.db.exists())
+
+    def test_clock_moves_backwards_before_commit(self):
+        times=iter(['2026-01-01T10:00:01Z','2026-01-01T10:00:01Z','2026-01-01T10:00:00Z'])
+        r=self.run_job(window_start_utc='2026-01-01T10:00:00Z',
+                       due_utc='2026-01-01T10:10:00Z',now=lambda:next(times))
+        self.assertEqual(r['status'],'clock_error')
+        self.assertEqual(r['executed_steps'],[])
+        self.assertIsNone(r['next_step'])
+        self.assertEqual(self.run_window('2026-01-01T10:00:02Z')['executed_steps'],['prepare','verify'])
+    def test_unattended_cli_with_closed_stdin(self):
+        now=datetime.now(timezone.utc)
+        fmt='%Y-%m-%dT%H:%M:%SZ'
+        start=(now-timedelta(hours=1)).strftime(fmt)
+        due=(now+timedelta(hours=1)).strftime(fmt)
+        command=[sys.executable, str(Path(__file__).resolve().parents[1]/'tools'/'resume_fixture.py'),
+                 str(self.db),'--run-id',RUN,'--sha',SHA,
+                 '--window-start-utc',start,'--due-utc',due]
+        first=subprocess.run(command,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=10)
+        self.assertEqual(first.returncode,0,first.stderr)
+        receipt=json.loads(first.stdout)
+        self.assertEqual(receipt['status'],'completed')
+        self.assertEqual(receipt['executed_steps'],['prepare','verify'])
+        self.assertTrue(start<=receipt['completed_at_utc']<due)
+        second=subprocess.run(command,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=10)
+        self.assertEqual(second.returncode,0,second.stderr)
+        retry=json.loads(second.stdout)
+        self.assertEqual(retry['status'],'already_completed')
+        self.assertEqual(retry['completed_at_utc'],receipt['completed_at_utc'])
+        self.assertEqual(retry['executed_steps'],[])

@@ -10,7 +10,7 @@ STEPS = ('prepare', 'verify')
 
 
 def utc_stamp(value):
-    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', value):
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', value):
         raise ValueError('invalid UTC timestamp')
     datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ')
     return value
