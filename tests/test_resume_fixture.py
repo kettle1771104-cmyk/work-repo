@@ -42,3 +42,56 @@ class ResumeTests(unittest.TestCase):
             conn.execute('BEGIN IMMEDIATE')
             r=self.run_job(); self.assertEqual(r['status'],'storage_error'); self.assertIsNone(r['next_step']); self.assertEqual(r['executed_steps'],[])
         self.assertEqual(self.run_job()['executed_steps'],['verify'])
+
+    def run_window(self, now, **kwargs):
+        return self.run_job(window_start_utc='2026-01-01T10:00:00Z',
+                            due_utc='2026-01-01T10:10:00Z', now=lambda: now, **kwargs)
+    def test_window_before_start_no_work(self):
+        r=self.run_window('2026-01-01T09:59:59Z')
+        self.assertEqual(r['status'],'not_yet_due')
+        self.assertEqual(r['executed_steps'],[])
+        self.assertIsNone(r['next_step'])
+        self.assertFalse(self.db.exists())
+    def test_window_at_deadline_no_new_work(self):
+        r=self.run_window('2026-01-01T10:10:00Z')
+        self.assertEqual(r['status'],'expired')
+        self.assertEqual(r['executed_steps'],[])
+        self.assertIsNone(r['next_step'])
+        self.assertFalse(self.db.exists())
+    def test_window_interruption_and_expired_retry(self):
+        r=self.run_window('2026-01-01T10:00:00Z',simulate='interrupt')
+        self.assertEqual(r['status'],'interrupted')
+        self.assertEqual(r['completed_steps'],['prepare'])
+        r=self.run_window('2026-01-01T10:10:01Z')
+        self.assertEqual(r['status'],'expired')
+        self.assertEqual(r['completed_steps'],['prepare'])
+        self.assertEqual(r['executed_steps'],[])
+        self.assertIsNone(r['next_step'])
+    def test_window_complete_remains_complete_after_deadline(self):
+        r=self.run_window('2026-01-01T10:00:00Z')
+        self.assertEqual(r['status'],'completed')
+        self.assertEqual(r['completed_at_utc'],'2026-01-01T10:00:00Z')
+        r=self.run_window('2026-01-01T10:11:00Z')
+        self.assertEqual(r['status'],'already_completed')
+        self.assertEqual(r['completed_at_utc'],'2026-01-01T10:00:00Z')
+        self.assertEqual(r['executed_steps'],[])
+    def test_window_contract_cannot_be_changed_or_removed(self):
+        self.run_window('2026-01-01T10:00:00Z',simulate='interrupt')
+        r=self.run_job(window_start_utc='2026-01-01T10:00:00Z',
+                       due_utc='2026-01-01T10:20:00Z',now=lambda:'2026-01-01T10:05:00Z')
+        self.assertEqual(r['status'],'identity_mismatch')
+        self.assertEqual(self.run_job()['status'],'identity_mismatch')
+    def test_window_crossing_deadline_does_not_commit_verify(self):
+        times=iter(['2026-01-01T10:00:00Z']*4+['2026-01-01T10:10:00Z']*8)
+        r=self.run_job(window_start_utc='2026-01-01T10:00:00Z',
+                       due_utc='2026-01-01T10:10:00Z',now=lambda:next(times))
+        self.assertEqual(r['status'],'expired')
+        self.assertEqual(r['completed_steps'],['prepare'])
+        self.assertNotIn('verify',r['executed_steps'])
+        self.assertIsNone(r['completed_at_utc'])
+    def test_bad_window_rejected_before_database_creation(self):
+        for start,due in [('2026-01-01T10:00:00Z',None),('2026-01-01T10:00:00Z','2026-01-01T10:00:00Z'),
+                          ('2026-02-30T10:00:00Z','2026-03-01T10:00:00Z')]:
+            with self.subTest(start=start,due=due), self.assertRaises(ValueError):
+                self.run_job(window_start_utc=start,due_utc=due)
+        self.assertFalse(self.db.exists())
